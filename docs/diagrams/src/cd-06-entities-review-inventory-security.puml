@@ -1,0 +1,73 @@
+﻿@startuml cd-06-entities-review-inventory-security
+!include _style.iuml
+title CD-6: Entities - Review, InventoryLog, UserSession and PasswordResetToken (org.example.model)
+
+class Review <<entity>> {
+  - id : String
+  - product : Product
+  - author : User
+  - content : ReviewContent
+  - createdAt : LocalDateTime
+  --
+  {static} + create(product : Product, author : User, content : ReviewContent) : Review
+  + getAuthorDisplayName() : String
+  + getRating() : Rating
+  + getComment() : String
+}
+
+class InventoryLog <<entity>> {
+  - id : String
+  - product : Product
+  - changedBy : User
+  - quantityBefore : int
+  - quantityAfter : int
+  - change : StockChange
+  - createdAt : LocalDateTime
+  --
+  {static} + of(product : Product, changedBy : User, change : StockChange) : InventoryLog
+}
+
+class UserSession <<entity>> {
+  - id : String
+  - user : User
+  - startedAt : LocalDateTime
+  - endedAt : LocalDateTime
+  --
+  {static} + start(user : User) : UserSession
+  + end() : void
+  + isActive() : boolean
+  + getEndedAt() : Optional<LocalDateTime>
+}
+
+class PasswordResetToken <<entity>> {
+  {static} + VALIDITY_MINUTES : int = 30
+  - token : String
+  - user : User
+  - expiresAt : LocalDateTime
+  - used : boolean
+  --
+  {static} + issueFor(user : User) : PasswordResetToken
+  + isUsable(now : LocalDateTime) : boolean
+  + markUsed() : void
+}
+
+class User <<entity>>
+class Product <<entity>>
+class ReviewContent <<vo>> {
+  {static} + MAX_COMMENT_LENGTH : int = 500
+}
+class StockChange <<vo>>
+class Rating <<vo>>
+
+Review "*" --> "1" Product : product
+Review "*" --> "1" User : author
+Review "1" *-- "1" ReviewContent : content
+ReviewContent --> "1" Rating : rating
+InventoryLog "*" --> "1" Product : product
+InventoryLog "*" --> "1" User : changedBy
+InventoryLog "1" *-- "1" StockChange : change
+UserSession "*" --> "1" User : user
+PasswordResetToken "*" --> "1" User : user
+
+@enduml
+

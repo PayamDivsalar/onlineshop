@@ -1,0 +1,48 @@
+﻿@startuml dd-01-runtime-deployment
+!include _style.iuml
+title DD-1: Deployment diagram - run time (single process, single machine, no database, no network)
+
+skinparam node {
+  BackgroundColor<<device>> #F5F5F5
+  BackgroundColor<<ee>> #EAF2FF
+  BorderColor<<ee>> #3B6FD1
+  BackgroundColor<<os>> #FFFFFF
+}
+
+node "User workstation\n(Windows / macOS / Linux)" as PC <<device>> {
+
+  node "Terminal / console\n(keyboard + screen)" as TERM <<execution environment>>
+
+  node "Java Virtual Machine (JDK 17+)\nOne process: org.example.Main" as JVM <<execution environment>> {
+
+    artifact "online-shop classes\ntarget/classes  (org.example.*)\n69 types: Main, AppContext, DataSeeder,\ncli, service, model" as APP <<artifact>>
+
+    node "Heap (in-memory state, lost on exit)" as HEAP <<runtime data>> {
+      database "UserService.usersById\nCategoryService.categoriesById\nProductService.productsById\nCartService.cartsByUserId\nOrderService.ordersById" as D1
+      database "PaymentService.paymentsById\nInventoryService.inventoryLogs\nReviewService.reviewsById\nAuthService.resetTokensByValue" as D2
+    }
+
+    component "SimulatedPaymentGateway\n(in-process simulation of the card gateway)" as SIMGW
+
+    artifact "java.base\nScanner, System.in / out,\nMessageDigest SHA-256, SecureRandom,\nBigDecimal, java.time" as RT <<library>>
+  }
+
+  node "Apache Maven 3.8+ (optional launcher)\nmvn -q exec:java" as MVN <<execution environment>> {
+    artifact "pom.xml\nexec-maven-plugin 3.3.0\nmainClass = org.example.Main" as POM <<artifact>>
+  }
+}
+
+TERM <--> JVM : stdin / stdout\n(System.in, System.out)\ntext menus
+MVN ..> JVM : <<launches>>\n(exec:java runs Main in Maven's JVM)\nor: java -cp target/classes org.example.Main
+APP ..> HEAP : <<manifest>>\ncreates and mutates
+APP ..> SIMGW : charge() - plain method call
+APP ..> RT : <<use>>
+
+cloud "NOT part of the system" as NOT {
+  database "Database / repository layer" as NDB
+  node "Web server / REST API" as NWEB
+  node "Real payment provider" as NPSP
+}
+JVM -[hidden]down- NOT
+@enduml
+

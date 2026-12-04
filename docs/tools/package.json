@@ -1,0 +1,1 @@
+{"name":"docs-tools","private":true,"version":"1.0.0","description":"PDF build helpers for the modeling report","dependencies":{"puppeteer-core":"^26.0.0","vazirmatn":"^33.0.3"}}

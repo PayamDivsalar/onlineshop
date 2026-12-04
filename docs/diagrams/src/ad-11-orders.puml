@@ -1,0 +1,58 @@
+﻿@startuml ad-11-orders
+!include _style.iuml
+title AD-11: Viewing orders - customer history and admin order management (OrderMenu, AdminMenu, OrderService)
+
+start
+if (role of the logged-in user?) then (CUSTOMER)
+  :OrderMenu.show()
+  3 List my orders  4 Order details;
+  switch (choice)
+  case (3 List my orders)
+    :OrderService.getOrdersOf(user);
+    :keep orders where order.isOwnedBy(user.id),
+    newest first;
+    :print: orderId | status | total   or "(none)";
+  case (4 Order details)
+    :io.readLine(orderId);
+    :OrderService.getOrderDetails(user, orderId);
+    if (order unknown?) then (yes)
+      :throw EntityNotFoundException; <<err>>
+      stop
+    endif
+    if (order belongs to another user and user is not admin?) then (yes)
+      :throw AccessDeniedException; <<err>>
+      stop
+    endif
+    :print order, its OrderItem lines and "Ship to";
+  endswitch
+else (ADMIN)
+  :AdminMenu.manageOrders()
+  1 All  2 PENDING_PAYMENT  3 PAID  4 Order details;
+  :admin = SessionContext.requireUser();
+  switch (choice)
+  case (1 All orders)
+    :OrderService.getAllOrders(admin);
+    if (admin.isAdmin()?) then (no)
+      :throw AccessDeniedException; <<err>>
+      stop
+    endif
+    :all orders, newest first;
+  case (2 / 3 By status)
+    :OrderService.getOrdersByStatus(admin, PENDING_PAYMENT | PAID);
+    :getAllOrders(admin) filtered by order.getStatus();
+  case (4 Details)
+    :io.readLine(orderId);
+    :OrderService.getOrderForAdmin(admin, orderId);
+    if (order unknown?) then (yes)
+      :throw EntityNotFoundException; <<err>>
+      stop
+    endif
+  case (other)
+    :print "Error: Invalid menu choice."; <<err>>
+    stop
+  endswitch
+  :print: orderId | status | total   or the full order;
+endif
+stop
+@enduml
+

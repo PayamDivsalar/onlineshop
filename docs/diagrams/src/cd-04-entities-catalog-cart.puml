@@ -1,0 +1,88 @@
+@startuml cd-04-entities-catalog-cart
+!include _style.iuml
+title CD-4: Entities - Category, Product, Cart and CartItem (org.example.model)
+
+class Category <<entity>> {
+  - id : String
+  - name : String
+  - active : boolean
+  --
+  + Category(name : String)
+  + rename(newName : String) : void
+  + activate() : void
+  + deactivate() : void
+  + isActive() : boolean
+}
+
+class Product <<entity>> {
+  - id : String
+  - name : String
+  - description : String
+  - price : Money
+  - stockQuantity : int
+  - category : Category
+  - brand : String
+  - imageUrls : List<String>
+  - active : boolean
+  - createdAt : LocalDateTime
+  - salesCount : int
+  - ratingSum : int
+  - ratingCount : int
+  --
+  {static} + create(draft : ProductDraft) : Product
+  + update(draft : ProductDraft) : void
+  + activate() : void
+  + deactivate() : void
+  + isActive() : boolean
+  + isPurchasable() : boolean
+  + hasEnoughStock(quantity : int) : boolean
+  + adjustStock(quantityChange : int) : void
+  + reduceStock(quantity : int) : void
+  + increaseSalesCount(quantity : int) : void
+  + recordRating(rating : Rating) : void
+  + getAverageRating() : double
+}
+
+class Cart <<entity>> {
+  - id : String
+  - customer : User
+  - items : List<CartItem>
+  --
+  + Cart(customer : User)
+  + addProduct(product : Product, quantity : int) : void
+  + changeQuantity(productId : String, newQuantity : int) : void
+  + removeProduct(productId : String) : void
+  + clear() : void
+  + findItem(productId : String) : Optional<CartItem>
+  + calculateTotal() : Money
+  + isEmpty() : boolean
+  + isOwnedBy(userId : String) : boolean
+}
+
+class CartItem <<entity>> {
+  - product : Product
+  - quantity : int
+  --
+  + CartItem(product : Product, quantity : int)
+  + increaseQuantity(amount : int) : void
+  + updateQuantity(newQuantity : int) : void
+  + getSubtotal() : Money
+}
+
+class User <<entity>>
+class Money <<vo>>
+class Rating <<vo>>
+class ProductDraft <<vo>>
+
+Cart "0..1" --> "1" User : customer
+Cart "1" *-- "0..*" CartItem : items
+CartItem "*" --> "1" Product : product
+Product "*" --> "1" Category : category
+Product --> "1" Money : price
+Product ..> ProductDraft : <<use>>
+Product ..> Rating : <<use>>
+Cart ..> Money : <<use>>
+CartItem ..> Money : <<use>>
+
+@enduml
+

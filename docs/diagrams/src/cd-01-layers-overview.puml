@@ -1,0 +1,42 @@
+@startuml cd-01-layers-overview
+!include _style.iuml
+title CD-1: Layered package overview - 69 types in 9 packages (dependencies = Java imports)
+skinparam rectangle {
+  RoundCorner 8
+  FontSize 12
+}
+
+rectangle "<b>org.example</b>  <<boot>>\n----\nMain\nAppContext\nDataSeeder" as boot #FFF9C4
+
+rectangle "<b>org.example.cli</b>  <<CLI layer>>\n----\nMainMenu, AuthMenu, ProfileMenu\nCatalogMenu, CartMenu, OrderMenu\nAdminMenu, SessionContext\nConsoleIO, ConsoleFormatter, CliMessages" as cli #E6F7F8
+
+package "Service layer" as svcLayer #FAFAFA {
+  rectangle "<b>org.example.service</b>\n----\nUserService, AuthService, AddressService\nCategoryService, ProductService, CartService\nOrderService, PaymentService\nInventoryService, ReviewService, PasswordHasher" as svc #F3E8FD
+  rectangle "<b>org.example.service.request</b>\n----\nAddressRequest, CardDetails, ProductRequest\nProfileUpdateRequest, ReviewRequest" as req #F0F0F0
+  rectangle "<b>org.example.service.gateway</b>\n----\nPaymentGateway, SimulatedPaymentGateway\nGatewayResult" as gw #F3E8FD
+}
+
+package "Model layer (domain)" as modelLayer #FAFAFA {
+  rectangle "<b>org.example.model</b>  (entities)\n----\nUser, Address, Category, Product\nCart, CartItem, Order, Payment, Review\nInventoryLog, PasswordResetToken, UserSession" as model #E8F0FE
+  rectangle "<b>org.example.model.valueobject</b>\n----\nMoney, Email, PhoneNumber, Rating\nShippingAddress, OrderItem, ProductFilter\nProductDraft, ReviewContent, StockChange" as vo #E7F6EC
+  rectangle "<b>org.example.model.enums</b>\n----\nUserRole, OrderStatus, PaymentStatus\nSortOption, StockChangeReason" as enums #FFF1E0
+  rectangle "<b>org.example.model.exception</b>\n----\nDomainException and 8 subclasses" as exc #FDE8E8
+}
+
+boot --> cli : creates and\nruns menus
+boot --> svcLayer : AppContext.create()
+boot ..> modelLayer : DataSeeder
+cli --> svcLayer : calls use cases
+cli ..> modelLayer : formats / catches\nDomainException
+svcLayer --> modelLayer : orchestrates\ndomain objects
+
+svc ..> req
+svc ..> gw
+gw ..> req
+model --> vo
+vo --> model : Address, CartItem,\nProduct, Category
+model ..> enums
+model ..> exc
+@enduml
+
+

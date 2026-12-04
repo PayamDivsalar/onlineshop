@@ -1,0 +1,53 @@
+﻿@startuml cd-10-services-overview
+!include _style.iuml
+title CD-10: Service layer - dependencies (constructor injection) and in-memory stores
+
+class UserService <<service>> {
+  - usersById : Map<String, User>
+}
+class AuthService <<service>> {
+  - resetTokensByValue : Map<String, PasswordResetToken>
+}
+class PasswordHasher <<service>>
+class AddressService <<service>>
+class CategoryService <<service>> {
+  - categoriesById : Map<String, Category>
+}
+class ProductService <<service>> {
+  - productsById : Map<String, Product>
+}
+class CartService <<service>> {
+  - cartsByUserId : Map<String, Cart>
+}
+class OrderService <<service>> {
+  - ordersById : Map<String, Order>
+}
+class InventoryService <<service>> {
+  - inventoryLogs : List<InventoryLog>
+}
+class PaymentService <<service>> {
+  - paymentsById : Map<String, Payment>
+}
+class ReviewService <<service>> {
+  - reviewsById : Map<String, Review>
+}
+interface PaymentGateway <<service>>
+class SimulatedPaymentGateway <<service>>
+
+UserService --> PasswordHasher
+AuthService --> UserService
+AuthService --> PasswordHasher
+ProductService --> CategoryService
+CartService --> ProductService
+OrderService --> CartService
+InventoryService --> ProductService
+PaymentService --> OrderService
+PaymentService --> InventoryService
+PaymentService --> CartService
+PaymentService --> PaymentGateway
+ReviewService --> ProductService
+ReviewService --> OrderService
+SimulatedPaymentGateway .up.|> PaymentGateway
+
+@enduml
+

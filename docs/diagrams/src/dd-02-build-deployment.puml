@@ -1,0 +1,60 @@
+﻿@startuml dd-02-build-deployment
+!include _style.iuml
+title DD-2: Deployment diagram - build, test and quality-check environment (Maven lifecycle)
+
+skinparam node {
+  BackgroundColor<<device>> #F5F5F5
+  BackgroundColor<<ee>> #EAF2FF
+  BorderColor<<ee>> #3B6FD1
+}
+
+node "Developer workstation" as DEV <<device>> {
+
+  node "Source tree (project root)" as SRC <<file system>> {
+    artifact "src/main/java\n(69 .java files)" as MAINSRC <<source>>
+    artifact "src/test/java\n(9 test classes)" as TESTSRC <<source>>
+    artifact "pom.xml" as POM <<build descriptor>>
+    artifact "checkstyle.xml\ncheckstyle-suppressions.xml" as CSCFG <<config>>
+    artifact "Domain_Model.md\n(design contract)" as DM <<document>>
+  }
+
+  node "Apache Maven 3.8+ on JDK 17+" as MVN <<execution environment>> {
+    component "maven-compiler-plugin 3.13.0\nrelease 17" as P1
+    component "maven-surefire-plugin 3.2.5\n+ JUnit Jupiter 5.10.2" as P2
+    component "maven-checkstyle-plugin 3.4.0\n(Checkstyle 10.17.0)" as P3
+    component "exec-maven-plugin 3.3.0" as P4
+  }
+
+  node "Build output (target/)" as TARGET <<file system>> {
+    artifact "classes/" as CLS <<binary>>
+    artifact "test-classes/" as TCLS <<binary>>
+    artifact "surefire-reports/\n(31 tests)" as REP <<report>>
+    artifact "checkstyle-result.xml" as CSREP <<report>>
+  }
+
+  node "Local Maven repository\n~/.m2/repository" as M2 <<file system>>
+
+  node "Helper scripts (optional)\nPython 3 / PowerShell" as SCR <<execution environment>> {
+    artifact "scripts/full-signature-audit.py\nscripts/proof-rules.ps1\nscripts/consistency-audit.ps1\nscripts/run-cli-smoke.py" as SCRIPTS <<script>>
+  }
+
+  node "JVM (JDK 17+)" as JVM <<execution environment>>
+}
+
+cloud "Maven Central\nrepo.maven.apache.org" as CENTRAL
+
+MAINSRC --> P1 : compile
+TESTSRC --> P1 : test-compile
+POM ..> P1 : configures
+CSCFG ..> P3 : rules
+MAINSRC --> P3 : mvn checkstyle:check
+P1 --> CLS
+P1 --> TCLS
+P2 --> REP : mvn test
+P3 --> CSREP
+P2 <--> M2 : cache plugins and\njunit-jupiter
+M2 <.. CENTRAL : <<download once>>\nHTTPS
+P4 ..> JVM : mvn exec:java\nruns org.example.Main
+DM ..> SCRIPTS : audited against
+MAINSRC ..> SCRIPTS : audited by
+@enduml

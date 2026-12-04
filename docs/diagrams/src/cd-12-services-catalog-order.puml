@@ -1,0 +1,90 @@
+@startuml cd-12-services-catalog-order
+!include _style.iuml
+title CD-12: Services - CategoryService, ProductService, CartService, OrderService (org.example.service)
+
+class CategoryService <<service>> {
+  - categoriesById : Map<String, Category>
+  --
+  + createCategory(name : String) : Category
+  + getActiveCategories() : List<Category>
+  + getCategoryById(categoryId : String) : Category
+}
+
+class ProductService <<service>> {
+  {static} + MAX_SEARCH_QUERY_LENGTH : int = 100
+  - productsById : Map<String, Product>
+  - categoryService : CategoryService
+  --
+  + ProductService(categoryService : CategoryService)
+  + listActiveProducts() : List<Product>
+  + listAllProducts(admin : User) : List<Product>
+  + getProductDetails(productId : String) : Product
+  + searchProducts(keyword : String, filter : ProductFilter, sortOption : SortOption) : List<Product>
+  + getActiveProductsByCategory(categoryId : String) : List<Product>
+  + createProduct(admin : User, request : ProductRequest) : Product
+  + updateProduct(admin : User, productId : String, request : ProductRequest) : void
+  + deactivateProduct(admin : User, productId : String) : void
+  + findProductById(productId : String) : Product
+}
+
+class CartService <<service>> {
+  - cartsByUserId : Map<String, Cart>
+  - productService : ProductService
+  --
+  + CartService(productService : ProductService)
+  + getCart(user : User) : Cart
+  + addToCart(user : User, productId : String, quantity : int) : void
+  + changeQuantity(user : User, productId : String, newQuantity : int) : void
+  + removeFromCart(user : User, productId : String) : void
+  + clearCart(user : User) : void
+}
+
+class OrderService <<service>> {
+  - ordersById : Map<String, Order>
+  - cartService : CartService
+  --
+  + OrderService(cartService : CartService)
+  + placeOrder(user : User, addressId : String) : Order
+  + getOrdersOf(user : User) : List<Order>
+  + getOrderDetails(user : User, orderId : String) : Order
+  + hasPurchased(user : User, productId : String) : boolean
+  + getAllOrders(admin : User) : List<Order>
+  + getOrdersByStatus(admin : User, status : OrderStatus) : List<Order>
+  + getOrderForAdmin(admin : User, orderId : String) : Order
+  + findOrderById(orderId : String) : Order
+}
+
+class ProductRequest <<dto>> {
+  name : String
+  description : String
+  price : BigDecimal
+  stockQuantity : int
+  categoryId : String
+  brand : String
+  imageUrls : List<String>
+}
+
+class Category <<entity>>
+class Product <<entity>>
+class Cart <<entity>>
+class Order <<entity>>
+class ProductFilter <<vo>>
+enum SortOption <<enum>>
+enum OrderStatus <<enum>>
+
+ProductService --> CategoryService : getCategoryById()
+CartService --> ProductService : getProductDetails()
+OrderService --> CartService : getCart()
+
+ProductService ..> ProductRequest : <<use>>
+ProductService ..> ProductFilter : <<use>>
+ProductService ..> SortOption : <<use>>
+OrderService ..> OrderStatus : <<use>>
+
+CategoryService ..> Category : <<create / store>>
+ProductService ..> Product : <<create / store>>
+CartService ..> Cart : <<create / store>>
+OrderService ..> Order : <<create / store>>
+
+@enduml
+

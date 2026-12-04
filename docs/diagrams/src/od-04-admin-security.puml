@@ -1,0 +1,59 @@
+@startuml od-04-admin-security
+!include _style.iuml
+title OD-4: Snapshot S3 - admin actions (manual stock adjustment, deactivated product) and a pending password reset
+
+object "admin : User" as admin {
+  id = "a0017c3e..."
+  email = "admin@shop.com"
+  phone = null
+  role = ADMIN
+}
+object "adminSession : UserSession" as adminSession {
+  id = "5e55a002..."
+  startedAt = 2026-12-04T11:00:00
+  endedAt = null
+}
+
+object "sara : User" as sara {
+  id = "b7e2f4a1..."
+  email = "sara@example.com"
+  role = CUSTOMER
+}
+object "resetToken : PasswordResetToken" as resetToken {
+  token = "3b9d52c8-..."
+  expiresAt = 2026-12-04T11:35:00
+  used = false
+}
+
+object "headphones : Product" as headphones {
+  id = "9f31b6c0..."
+  name = "Wireless Headphones"
+  stockQuantity = 33
+  active = true
+}
+object "log3 : InventoryLog" as log3 {
+  id = "10931c70..."
+  quantityBefore = 23
+  quantityAfter = 33
+  change = StockChange(+10, MANUAL_ADJUSTMENT)
+  createdAt = 2026-12-04T11:05:00
+}
+
+object "cleanCode : Product" as cleanCode {
+  id = "b02a77d9..."
+  name = "Clean Code"
+  stockQuantity = 40
+  active = false
+}
+object "books : Category" as books {
+  id = "b00c5e11..."
+  name = "Books"
+  active = true
+}
+
+adminSession --> admin : user
+resetToken --> sara : user
+log3 --> headphones : product
+log3 --> admin : changedBy
+cleanCode --> books : category
+@enduml

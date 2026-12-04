@@ -1,0 +1,62 @@
+﻿@startuml co-01-subsystems
+!include _style.iuml
+title CO-1: Component diagram - subsystems of the console application and their interfaces
+
+skinparam component {
+  BackgroundColor<<boot>> #FFF9C4
+  BorderColor<<boot>> #B59B00
+  BackgroundColor<<cli>> #E6F7F8
+  BorderColor<<cli>> #1B8A94
+  BackgroundColor<<service>> #F3E8FD
+  BorderColor<<service>> #8E44AD
+  BackgroundColor<<model>> #E8F0FE
+  BorderColor<<model>> #3B6FD1
+  BackgroundColor<<external>> #EEEEEE
+  BorderColor<<external>> #777777
+  BackgroundColor<<test>> #E7F6EC
+  BorderColor<<test>> #2E8B57
+}
+
+package "online-shop (Maven module, Java 17)" {
+
+  component "Bootstrap\n(Main, AppContext, DataSeeder)" as Boot <<boot>>
+
+  component "Console UI\n(MainMenu, AuthMenu, ProfileMenu, CatalogMenu,\nCartMenu, OrderMenu, AdminMenu,\nConsoleIO, ConsoleFormatter, CliMessages,\nSessionContext)" as CLI <<cli>>
+
+  component "Application Services\n(UserService, AuthService, AddressService,\nCategoryService, ProductService, CartService,\nOrderService, PaymentService, InventoryService,\nReviewService, PasswordHasher)" as SVC <<service>>
+
+  component "Payment Gateway\n(PaymentGateway interface,\nSimulatedPaymentGateway, GatewayResult)" as GW <<service>>
+
+  component "Request DTOs\n(AddressRequest, CardDetails, ProductRequest,\nProfileUpdateRequest, ReviewRequest)" as DTO <<service>>
+
+  component "Domain Model\n(12 entities, 10 value objects,\n5 enums, 9 exceptions)" as DM <<model>>
+
+  interface "Use-case API\n(public methods of the services)" as UCAPI
+  interface "PaymentGateway" as PGI
+}
+
+component "JRE / JDK 17\n(java.util.Scanner, System.in / System.out,\njava.security.MessageDigest + SecureRandom,\njava.math.BigDecimal, java.time, java.util.regex)" as JRE <<external>>
+
+component "JUnit 5 test suite\n(9 test classes, 31 tests)" as TESTS <<test>>
+
+SVC -up- UCAPI
+CLI ..> UCAPI : <<use>>
+GW -up- PGI
+SVC ..> PGI : <<use>>
+
+Boot ..> CLI : <<create>> and run
+Boot ..> SVC : <<create>> (AppContext)
+Boot ..> GW : <<create>>
+
+CLI ..> DM : <<use>>
+CLI ..> DTO : <<use>>
+SVC ..> DM : <<use>>
+SVC ..> DTO : <<use>>
+GW ..> DM : <<use>>
+GW ..> DTO : <<use>>
+
+CLI ..> JRE : stdin / stdout
+SVC ..> JRE : hashing, regex, time
+TESTS ..> Boot : <<use>>
+TESTS ..> CLI : <<use>>
+@enduml

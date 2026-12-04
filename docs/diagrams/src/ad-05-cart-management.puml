@@ -1,0 +1,62 @@
+@startuml ad-05-cart-management
+!include _style.iuml
+title AD-5: Cart management (CartMenu, CartService, Cart)
+
+start
+:CartMenu.show()
+cart = CartService.getCart(user)
+(one Cart per user, created lazily);
+:print the cart lines and total, or "Cart is empty.";
+:choice: 1 Add, 2 Change quantity, 3 Remove, 4 Clear, 0 Back;
+switch (choice)
+case (Add product)
+  :read productId, quantity;
+  :CartService.addToCart(user, productId, quantity);
+  :product = ProductService.getProductDetails(productId);
+  if (product exists and is active?) then (no)
+    :throw EntityNotFoundException; <<err>>
+    stop
+  endif
+  :Cart.addProduct(product, quantity);
+  if (quantity >= 1 and product purchasable
+  (active and stock > 0)?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  elseif (stock >= existing line quantity + quantity?) then (no)
+    :throw InsufficientStockException; <<err>>
+    stop
+  elseif (line for this product exists?) then (yes)
+    :CartItem.increaseQuantity(quantity);
+  else (no)
+    :add new CartItem(product, quantity);
+  endif
+case (Change quantity)
+  :read productId, newQuantity;
+  :Cart.changeQuantity(productId, newQuantity);
+  if (line exists and newQuantity >= 1?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  elseif (stock >= newQuantity?) then (no)
+    :throw InsufficientStockException; <<err>>
+    stop
+  else (yes)
+    :CartItem.updateQuantity(newQuantity);
+  endif
+case (Remove product)
+  :read productId;
+  :Cart.removeProduct(productId);
+  if (line exists?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  else (yes)
+    :remove the CartItem;
+  endif
+case (Clear cart)
+  :Cart.clear();
+case (Back)
+  stop
+endswitch
+:print "Cart updated.";
+:return to the cart menu;
+stop
+@enduml

@@ -1,0 +1,72 @@
+﻿@startuml ad-07-payment
+!include _style.iuml
+title AD-7: Paying an order (OrderMenu.payOrder -> PaymentService.payOrder / confirmPayment)
+
+|Customer / OrderMenu|
+start
+:read orderId, cardNumber, expiry, cvv;
+:new CardDetails(...)
+temporary argument, never stored;
+
+|PaymentService|
+:payOrder(user, orderId, card);
+:order = OrderService.getOrderDetails(user, orderId);
+if (order exists, belongs to the user
+and isPendingPayment()?) then (no)
+  :throw EntityNotFoundException,
+  AccessDeniedException or
+  InvalidOperationException; <<err>>
+  stop
+endif
+:payment = Payment.start(order)
+status = PENDING, amount = order total;
+:paymentsById.put(payment.id, payment);
+
+|SimulatedPaymentGateway|
+:charge(order.totalAmount, card)
+card ends with "0000": declined
+card ends with "9999": paidAmount = amount + 1.00
+otherwise: success, paidAmount = amount
+returns GatewayResult;
+
+|PaymentService|
+:confirmPayment(payment, result);
+if (result.successful()?) then (no)
+  :payment.markFailed(failureReason)
+  status = FAILED;
+else (yes)
+  if (result.paidAmount equals
+  order.totalAmount?) then (no)
+    :payment.markFailed("Amount mismatch")
+    status = FAILED;
+  else (yes)
+    |InventoryService|
+    :deductStockForOrder(order)
+    per OrderItem: product.adjustStock(-quantity),
+    increaseSalesCount(quantity),
+    add InventoryLog(ORDER_PAID);
+    |PaymentService|
+    if (stock sufficient for all lines?
+    no InsufficientStockException) then (no)
+      :payment.markFailed("Out of stock")
+      status = FAILED;
+    else (yes)
+      :payment.markSuccessful(reference)
+      status = SUCCESSFUL;
+      :order.markAsPaid(paidAmount)
+      PENDING_PAYMENT -> PAID;
+      :CartService.clearCart(customer);
+    endif
+  endif
+endif
+
+|Customer / OrderMenu|
+if (payment.isSuccessful()?) then (yes)
+  :print "Payment successful.";
+else (no)
+  :print "Payment failed: <reason>"
+  order stays PENDING_PAYMENT,
+  can be paid again;
+endif
+stop
+@enduml

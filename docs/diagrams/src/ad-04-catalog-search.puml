@@ -1,0 +1,62 @@
+@startuml ad-04-catalog-search
+!include _style.iuml
+title AD-4: Catalog browsing - list, details, search, filter and sort (CatalogMenu, ProductService)
+
+start
+:CatalogMenu.show()
+(available to guest, customer and admin);
+switch (choice)
+case (List)
+  :ProductService.listActiveProducts()
+  products with active = true;
+  :print rows: id | name | price | stock | rating;
+case (Details)
+  :read productId;
+  :ProductService.getProductDetails(productId);
+  if (product exists and is active?) then (no)
+    :throw EntityNotFoundException; <<err>>
+    stop
+  else (yes)
+    :print product details;
+    :ReviewService.getReviewsOf(productId)
+    print "<first name> rated n/5: comment";
+  endif
+case (Search)
+  :read keyword;
+  :ProductService.searchProducts(keyword, none, NEWEST);
+  if (keyword at most 100 chars?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  else (yes)
+    :keep active products whose name, description
+    or brand contains the keyword (ignore case);
+    :sort newest first and print rows;
+  endif
+case (Filter and sort)
+  :read optional category, min / max price, brand,
+  min rating, in-stock only;
+  :ProductFilter.builder()....build();
+  if (minPrice <= maxPrice and rating in 1..5?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  else (yes)
+    :read sort: CHEAPEST, MOST_EXPENSIVE, NEWEST,
+    MOST_POPULAR or HIGHEST_RATED (default NEWEST);
+    :keep products where filter.matches(product)
+    (all given criteria hold), then sort;
+    :print rows or "(none)";
+  endif
+case (Browse categories)
+  :CategoryService.getActiveCategories(), read categoryId;
+  :ProductService.getActiveProductsByCategory(categoryId);
+  if (category exists?) then (no)
+    :throw EntityNotFoundException; <<err>>
+    stop
+  else (yes)
+    :print active products of the category;
+  endif
+case (Add review)
+  :continue with AD-8;
+endswitch
+stop
+@enduml

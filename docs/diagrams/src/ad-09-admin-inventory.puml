@@ -1,0 +1,47 @@
+@startuml ad-09-admin-inventory
+!include _style.iuml
+title AD-9: Admin inventory - overview and manual stock adjustment (AdminMenu, InventoryService)
+
+start
+:AdminMenu.show()
+admin = SessionContext.requireUser();
+switch (choice)
+case (Inventory overview)
+  :InventoryService.getInventoryOverview(admin);
+  if (admin.isAdmin()?) then (no)
+    :throw AccessDeniedException; <<err>>
+    stop
+  else (yes)
+    :ProductService.listAllProducts(admin)
+    all products, active or not, sorted by name;
+    :print id | name | stock | active;
+  endif
+case (Adjust stock)
+  :read productId, quantityChange (negative = decrease);
+  :InventoryService.adjustStock(admin, productId, quantityChange);
+  if (admin.isAdmin()?) then (no)
+    :throw AccessDeniedException; <<err>>
+    stop
+  endif
+  :product = ProductService.findProductById(productId);
+  :change = StockChange.manual(quantityChange);
+  if (product exists and quantityChange != 0?) then (no)
+    :throw EntityNotFoundException
+    or ValidationException; <<err>>
+    stop
+  endif
+  :product.adjustStock(quantityChange);
+  if (stock + quantityChange >= 0?) then (no)
+    :throw InsufficientStockException; <<err>>
+    stop
+  else (yes)
+    :InventoryLog.of(product, admin, change)
+    quantityAfter = new stock;
+    :inventoryLogs.add(log);
+    :print "Stock adjusted.";
+    :InventoryService.getLogsOf(admin, productId)
+    print createdAt | before -> after | reason;
+  endif
+endswitch
+stop
+@enduml

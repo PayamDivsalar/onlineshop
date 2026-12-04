@@ -1,0 +1,59 @@
+@startuml ad-10-admin-products
+!include _style.iuml
+title AD-10: Admin product management - create, edit and deactivate (AdminMenu, ProductService)
+
+start
+:AdminMenu.show()
+admin = SessionContext.requireUser();
+switch (choice)
+case (Create / Edit product)
+  if (edit?) then (yes)
+    :read productId;
+  else (no - create)
+  endif
+  :print active categories;
+  :read name, description, price, stock,
+  categoryId, brand, imageUrl;
+  :new ProductRequest(...);
+  :ProductService.createProduct / updateProduct;
+  if (admin.isAdmin()?) then (no)
+    :throw AccessDeniedException; <<err>>
+    stop
+  endif
+  :draft = toDraft(request)
+  category = CategoryService.getCategoryById(categoryId)
+  price = Money.of(price);
+  if (edit: product exists? category exists?
+  price >= 0, name not blank, stock >= 0?) then (no)
+    :throw EntityNotFoundException
+    or ValidationException; <<err>>
+    stop
+  elseif (edit?) then (yes)
+    :product.update(draft)
+    replaces name, description, price, stock,
+    category, brand, images;
+    :print "Product updated.";
+  else (no - create)
+    :product = Product.create(draft)
+    active = true, salesCount = 0, no ratings;
+    :productsById.put(product.id, product);
+    :print "Product created. Id: <productId>";
+  endif
+case (Deactivate product)
+  :read productId;
+  :ProductService.deactivateProduct(admin, productId);
+  if (admin.isAdmin() and product exists?) then (no)
+    :throw AccessDeniedException
+    or EntityNotFoundException; <<err>>
+    stop
+  else (yes)
+    :product.deactivate()  (active = false);
+    :print "Product deactivated.";
+    note right
+      Hidden from the customer catalog and carts,
+      but past orders keep their OrderItem snapshots.
+    end note
+  endif
+endswitch
+stop
+@enduml

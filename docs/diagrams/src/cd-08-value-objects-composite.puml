@@ -1,0 +1,114 @@
+﻿@startuml cd-08-value-objects-composite
+!include _style.iuml
+title CD-8: Value objects - OrderItem, ShippingAddress, ProductDraft and ProductFilter (org.example.model.valueobject)
+
+class OrderItem <<vo>> {
+  - productId : String
+  - productName : String
+  - unitPrice : Money
+  - quantity : int
+  --
+  {static} + from(cartItem : CartItem) : OrderItem
+  + getSubtotal() : Money
+  + getProductId() : String
+  + getProductName() : String
+  + getUnitPrice() : Money
+  + getQuantity() : int
+}
+
+class ShippingAddress <<vo>> {
+  - recipientName : String
+  - phone : PhoneNumber
+  - country : String
+  - city : String
+  - street : String
+  - postalCode : String
+  --
+  {static} + from(address : Address) : ShippingAddress
+}
+
+class ProductDraft <<vo>> {
+  - name : String
+  - description : String
+  - price : Money
+  - stockQuantity : int
+  - category : Category
+  - brand : String
+  - imageUrls : List<String>
+  --
+  {static} + builder() : ProductDraft.Builder
+}
+
+class "ProductDraft.Builder" as ProductDraftBuilder <<vo>> {
+  - name : String
+  - description : String
+  - price : Money
+  - stockQuantity : int
+  - category : Category
+  - brand : String
+  - imageUrls : List<String>
+  --
+  + name(name : String) : Builder
+  + description(description : String) : Builder
+  + price(price : Money) : Builder
+  + stockQuantity(stockQuantity : int) : Builder
+  + category(category : Category) : Builder
+  + brand(brand : String) : Builder
+  + imageUrls(imageUrls : List<String>) : Builder
+  + build() : ProductDraft
+}
+
+class ProductFilter <<vo>> {
+  - categoryId : String
+  - minPrice : Money
+  - maxPrice : Money
+  - brand : String
+  - minRating : Rating
+  - inStockOnly : boolean
+  --
+  {static} + builder() : ProductFilter.Builder
+  {static} + none() : ProductFilter
+  + matches(product : Product) : boolean
+}
+
+class "ProductFilter.Builder" as ProductFilterBuilder <<vo>> {
+  - categoryId : String
+  - minPrice : Money
+  - maxPrice : Money
+  - brand : String
+  - minRating : Rating
+  - inStockOnly : boolean
+  --
+  + categoryId(categoryId : String) : Builder
+  + minPrice(minPrice : Money) : Builder
+  + maxPrice(maxPrice : Money) : Builder
+  + brand(brand : String) : Builder
+  + minRating(minRating : Rating) : Builder
+  + onlyInStock() : Builder
+  + build() : ProductFilter
+}
+
+class CartItem <<entity>>
+class Address <<entity>>
+class Category <<entity>>
+class Product <<entity>>
+class Money <<vo>>
+class PhoneNumber <<vo>>
+class Rating <<vo>>
+
+OrderItem ..> CartItem : <<snapshot of>>
+OrderItem --> "1" Money : unitPrice
+ShippingAddress ..> Address : <<snapshot of>>
+ShippingAddress --> "1" PhoneNumber : phone
+ProductDraft --> "1" Money : price
+ProductDraft --> "1" Category : category
+ProductDraft +-- ProductDraftBuilder
+ProductDraftBuilder ..> ProductDraft : <<create>>
+ProductFilter +-- ProductFilterBuilder
+ProductFilterBuilder ..> ProductFilter : <<create>>
+ProductFilter --> "0..2" Money : minPrice / maxPrice
+ProductFilter --> "0..1" Rating : minRating
+ProductFilter ..> Product : <<use>>
+
+@enduml
+

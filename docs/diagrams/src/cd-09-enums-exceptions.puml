@@ -1,0 +1,58 @@
+﻿@startuml cd-09-enums-exceptions
+!include _style.iuml
+title CD-9: Enumerations (org.example.model.enums) and exception hierarchy (org.example.model.exception)
+
+package "org.example.model.enums" {
+  enum UserRole <<enum>> {
+    CUSTOMER
+    ADMIN
+  }
+  enum OrderStatus <<enum>> {
+    PENDING_PAYMENT
+    PAID
+  }
+  enum PaymentStatus <<enum>> {
+    PENDING
+    SUCCESSFUL
+    FAILED
+  }
+  enum SortOption <<enum>> {
+    CHEAPEST
+    MOST_EXPENSIVE
+    NEWEST
+    MOST_POPULAR
+    HIGHEST_RATED
+  }
+  enum StockChangeReason <<enum>> {
+    MANUAL_ADJUSTMENT
+    ORDER_PAID
+  }
+}
+
+package "org.example.model.exception" {
+  class "java.lang.RuntimeException" as RuntimeException
+  class DomainException <<exception>> {
+    + DomainException(message : String)
+  }
+  class ValidationException <<exception>>
+  class EntityNotFoundException <<exception>>
+  class DuplicateEntityException <<exception>>
+  class AuthenticationException <<exception>>
+  class AccessDeniedException <<exception>>
+  class InsufficientStockException <<exception>>
+  class InvalidOperationException <<exception>>
+  class PaymentAmountMismatchException <<exception>>
+
+  RuntimeException <|-- DomainException
+  DomainException <|-- ValidationException
+  DomainException <|-- EntityNotFoundException
+  DomainException <|-- DuplicateEntityException
+  DomainException <|-- AuthenticationException
+  DomainException <|-- AccessDeniedException
+  DomainException <|-- InsufficientStockException
+  DomainException <|-- InvalidOperationException
+  InvalidOperationException <|-- PaymentAmountMismatchException
+}
+
+@enduml
+

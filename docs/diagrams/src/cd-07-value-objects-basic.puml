@@ -1,0 +1,78 @@
+﻿@startuml cd-07-value-objects-basic
+!include _style.iuml
+title CD-7: Value objects - Money, Email, PhoneNumber, Rating, ReviewContent, StockChange (org.example.model.valueobject)
+
+interface "Comparable<Money>" as ComparableMoney
+
+class Money <<vo>> {
+  {static} - SCALE : int = 2
+  {static} - ROUNDING : RoundingMode = HALF_UP
+  - amount : BigDecimal
+  --
+  {static} + of(amount : BigDecimal) : Money
+  {static} + of(amount : String) : Money
+  {static} + zero() : Money
+  + add(other : Money) : Money
+  + multiply(factor : int) : Money
+  + isGreaterThan(other : Money) : boolean
+  + isZero() : boolean
+  + compareTo(other : Money) : int
+  + getAmount() : BigDecimal
+}
+
+class Email <<vo>> {
+  {static} - EMAIL_PATTERN : Pattern
+  - value : String
+  --
+  {static} + of(value : String) : Email
+  + getValue() : String
+}
+
+class PhoneNumber <<vo>> {
+  {static} - PHONE_PATTERN : Pattern
+  - value : String
+  --
+  {static} + of(value : String) : PhoneNumber
+  + getValue() : String
+}
+
+class Rating <<vo>> {
+  {static} + MIN_VALUE : int = 1
+  {static} + MAX_VALUE : int = 5
+  - value : int
+  --
+  {static} + of(value : int) : Rating
+  + getValue() : int
+}
+
+class ReviewContent <<vo>> {
+  {static} + MAX_COMMENT_LENGTH : int = 500
+  - rating : Rating
+  - comment : String
+  --
+  {static} + of(rating : Rating, comment : String) : ReviewContent
+  + getRating() : Rating
+  + getComment() : String
+}
+
+class StockChange <<vo>> {
+  - quantityChange : int
+  - reason : StockChangeReason
+  --
+  {static} + manual(quantityChange : int) : StockChange
+  {static} + forPaidOrder(quantity : int) : StockChange
+  + getQuantityChange() : int
+  + getReason() : StockChangeReason
+}
+
+enum StockChangeReason <<enum>> {
+  MANUAL_ADJUSTMENT
+  ORDER_PAID
+}
+
+Money .up.|> ComparableMoney
+ReviewContent --> "1" Rating : rating
+StockChange --> "1" StockChangeReason : reason
+
+@enduml
+

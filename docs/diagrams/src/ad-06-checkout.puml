@@ -1,0 +1,46 @@
+@startuml ad-06-checkout
+!include _style.iuml
+title AD-6: Checkout - placing an order (OrderMenu.checkout, OrderService.placeOrder, Order.place)
+
+start
+:OrderMenu.checkout()
+AddressService.listAddresses(user);
+if (user has at least one address?) then (no)
+  :print "Error: Add an address before checkout."; <<err>>
+  stop
+endif
+:print addresses; read addressId;
+:OrderService.placeOrder(user, addressId);
+if (address belongs to the user?) then (no)
+  :throw AccessDeniedException; <<err>>
+  stop
+endif
+:cart = CartService.getCart(user);
+:Order.place(user, cart, address.toShippingAddress());
+if (cart is not empty?) then (no)
+  :throw ValidationException
+  "Cannot place order with an empty cart"; <<err>>
+  stop
+endif
+repeat :take the next CartItem;
+  if (product purchasable and
+  stock >= quantity?) then (no)
+    :throw ValidationException; <<err>>
+    stop
+  endif
+  :orderItem = OrderItem.from(cartItem)
+  snapshot: productId, name, unit price, quantity;
+  :total = total.add(orderItem.getSubtotal());
+repeat while (more cart lines?) is (yes) not (no)
+:new Order(...)
+status = PENDING_PAYMENT, totalAmount = total,
+shippingAddress = ShippingAddress snapshot;
+:ordersById.put(order.id, order);
+:print "Order placed. Id: <orderId>" and the order;
+note right
+  The cart is NOT cleared and stock is NOT
+  deducted yet: both happen only after a
+  successful payment (AD-7).
+end note
+stop
+@enduml

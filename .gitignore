@@ -8,3 +8,9 @@ target/
 *.log
 .DS_Store
 out/
+
+# docs tooling (downloaded / generated; the PDF and diagram images ARE committed)
+docs/tools/node_modules/
+docs/tools/.cache/
+docs/tools/package-lock.json
+docs/tools/plantuml.jar

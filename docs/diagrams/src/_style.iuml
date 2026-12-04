@@ -1,0 +1,63 @@
+﻿' Shared style for all diagrams of the Online Shop (Phase 2 - System Modeling)
+!pragma layout elk
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam roundCorner 6
+skinparam ArrowColor #444444
+skinparam ArrowFontSize 11
+skinparam BackgroundColor white
+skinparam classAttributeIconSize 0
+skinparam ClassFontStyle bold
+skinparam ClassBorderColor #555555
+skinparam ClassBackgroundColor #FFFFFF
+skinparam ClassHeaderBackgroundColor #EEEEEE
+skinparam PackageBorderColor #888888
+skinparam PackageBackgroundColor #FAFAFA
+skinparam PackageFontStyle bold
+skinparam NoteBackgroundColor #FFFBE6
+skinparam NoteBorderColor #C9B458
+skinparam NoteFontSize 11
+skinparam ObjectBackgroundColor #FFFFFF
+skinparam ObjectBorderColor #555555
+skinparam ObjectHeaderBackgroundColor #E8F0FE
+skinparam ComponentBackgroundColor #FFFFFF
+skinparam ComponentBorderColor #555555
+skinparam NodeBackgroundColor #F5F5F5
+skinparam ArtifactBackgroundColor #FFFFFF
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #555555
+skinparam ActivityDiamondBackgroundColor #FFF4D6
+skinparam ActivityDiamondBorderColor #A88A1F
+skinparam PartitionBorderColor #888888
+skinparam SwimlaneBorderColor #888888
+skinparam SwimlaneTitleFontStyle bold
+
+skinparam class {
+  BackgroundColor<<entity>> #E8F0FE
+  BorderColor<<entity>> #3B6FD1
+  BackgroundColor<<vo>> #E7F6EC
+  BorderColor<<vo>> #2E8B57
+  BackgroundColor<<enum>> #FFF1E0
+  BorderColor<<enum>> #D2873A
+  BackgroundColor<<exception>> #FDE8E8
+  BorderColor<<exception>> #C0392B
+  BackgroundColor<<service>> #F3E8FD
+  BorderColor<<service>> #8E44AD
+  BackgroundColor<<dto>> #F0F0F0
+  BorderColor<<dto>> #777777
+  BackgroundColor<<cli>> #E6F7F8
+  BorderColor<<cli>> #1B8A94
+  BackgroundColor<<boot>> #FFF9C4
+  BorderColor<<boot>> #B59B00
+}
+
+hide empty members
+hide circle
+set separator none
+skinparam wrapWidth 230
+skinparam activity {
+  BackgroundColor<<err>> #FBE3E3
+  BorderColor<<err>> #C0392B
+  FontColor<<err>> #7B241C
+}

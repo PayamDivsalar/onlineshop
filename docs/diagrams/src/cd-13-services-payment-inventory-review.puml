@@ -1,0 +1,94 @@
+﻿@startuml cd-13-services-payment-inventory-review
+!include _style.iuml
+title CD-13: Services - PaymentService, InventoryService, ReviewService and the payment gateway (org.example.service)
+
+class PaymentService <<service>> {
+  {static} - AMOUNT_MISMATCH_REASON : String = "Amount mismatch"
+  - paymentsById : Map<String, Payment>
+  - orderService : OrderService
+  - gateway : PaymentGateway
+  - inventoryService : InventoryService
+  - cartService : CartService
+  --
+  + PaymentService(orderService, gateway, inventoryService, cartService)
+  + payOrder(user : User, orderId : String, card : CardDetails) : Payment
+  + confirmPayment(payment : Payment, result : GatewayResult) : void
+  + getPaymentsOf(user : User, orderId : String) : List<Payment>
+}
+
+class InventoryService <<service>> {
+  - inventoryLogs : List<InventoryLog>
+  - productService : ProductService
+  --
+  + InventoryService(productService : ProductService)
+  + getInventoryOverview(admin : User) : List<Product>
+  + adjustStock(admin : User, productId : String, quantityChange : int) : void
+  + deductStockForOrder(order : Order) : void
+  + getLogsOf(admin : User, productId : String) : List<InventoryLog>
+}
+
+class ReviewService <<service>> {
+  - reviewsById : Map<String, Review>
+  - productService : ProductService
+  - orderService : OrderService
+  --
+  + ReviewService(productService : ProductService, orderService : OrderService)
+  + addReview(user : User, productId : String, request : ReviewRequest) : void
+  + getReviewsOf(productId : String) : List<Review>
+}
+
+interface PaymentGateway <<service>> {
+  + charge(amount : Money, card : CardDetails) : GatewayResult
+}
+
+class SimulatedPaymentGateway <<service>> {
+  {static} - FAILING_SUFFIX : String = "0000"
+  {static} - MISMATCH_SUFFIX : String = "9999"
+  {static} - FAILURE_REASON : String
+  --
+  + charge(amount : Money, card : CardDetails) : GatewayResult
+}
+
+class GatewayResult <<dto>> {
+  successful : boolean
+  reference : String
+  paidAmount : Money
+  failureReason : String
+}
+
+class CardDetails <<dto>> {
+  cardNumber : String
+  expiryDate : String
+  cvv : String
+}
+
+class ReviewRequest <<dto>> {
+  rating : int
+  comment : String
+}
+
+class OrderService <<service>>
+class CartService <<service>>
+class ProductService <<service>>
+class Payment <<entity>>
+class InventoryLog <<entity>>
+class Review <<entity>>
+
+SimulatedPaymentGateway .up.|> PaymentGateway
+PaymentService --> OrderService
+PaymentService --> InventoryService : deductStockForOrder()
+PaymentService --> CartService : clearCart()
+PaymentService --> PaymentGateway : charge()
+InventoryService --> ProductService
+ReviewService --> ProductService
+ReviewService --> OrderService : hasPurchased()
+
+PaymentGateway ..> GatewayResult : <<create>>
+PaymentGateway ..> CardDetails : <<use>>
+ReviewService ..> ReviewRequest : <<use>>
+PaymentService ..> Payment : <<create / store>>
+InventoryService ..> InventoryLog : <<create / store>>
+ReviewService ..> Review : <<create / store>>
+
+@enduml
+

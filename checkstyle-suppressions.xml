@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+  <!-- Documented DI exception: constructors may exceed 3 parameters. -->
+  <suppress checks="ParameterNumber" files=".*[\\/](MainMenu|AdminMenu|CatalogMenu|OrderMenu|ProfileMenu|AuthMenu|CartMenu|PaymentService|AppContext|Main)\.java"/>
+  <suppress checks="MagicNumber" files=".*[\\/]test[\\/].*"/>
+  <suppress checks="JavadocVariable" files=".*CliMessages\.java"/>
+  <suppress checks="MagicNumber" files=".*CliMessages\.java"/>
+</suppressions>

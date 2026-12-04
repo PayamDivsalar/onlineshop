@@ -1,0 +1,226 @@
+
+=== Online Shop ===
+
+=== Guest Menu ===
+1. Auth (register / login / recover)
+2. Browse catalog
+0. Exit
+Choice: 
+=== Guest Menu ===
+1. Register
+2. Login
+3. Recover password
+0. Back
+Choice: Email or phone: Password: Login successful.
+
+=== Customer Menu ===
+1. Catalog
+2. Cart
+3. Orders
+4. Profile
+5. Logout
+0. Exit
+Choice: 
+=== Catalog ===
+1. List products
+2. Product details
+3. Search
+4. Filter and sort
+5. Browse categories
+6. Add review
+0. Back
+Choice: Search keyword: 8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | 129.99 | stock=25 | rating=0.0
+
+=== Catalog ===
+1. List products
+2. Product details
+3. Search
+4. Filter and sort
+5. Browse categories
+6. Add review
+0. Back
+Choice: Category id (blank=any): Min price (blank=any): Max price (blank=any): Brand (blank=any): Min rating (blank=any): In stock only? (y/n): 1.CHEAPEST 2.MOST_EXPENSIVE 3.NEWEST 4.MOST_POPULAR 5.HIGHEST_RATED
+Sort: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | 34.50 | stock=40 | rating=0.0
+2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | 39.90 | stock=50 | rating=0.0
+d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | 24.00 | stock=30 | rating=0.0
+8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | 129.99 | stock=25 | rating=0.0
+
+=== Catalog ===
+1. List products
+2. Product details
+3. Search
+4. Filter and sort
+5. Browse categories
+6. Add review
+0. Back
+Choice: 
+=== Customer Menu ===
+1. Catalog
+2. Cart
+3. Orders
+4. Profile
+5. Logout
+0. Exit
+Choice: 
+=== Orders ===
+1. Checkout
+2. Pay order
+3. List orders
+4. Order details
+0. Back
+Choice: Order id: Card number: Expiry (MM/YY): CVV: Payment failed: Card declined by simulated gateway
+
+=== Orders ===
+1. Checkout
+2. Pay order
+3. List orders
+4. Order details
+0. Back
+Choice: Order id: Card number: Expiry (MM/YY): CVV: Payment successful.
+
+=== Orders ===
+1. Checkout
+2. Pay order
+3. List orders
+4. Order details
+0. Back
+Choice: 
+=== Customer Menu ===
+1. Catalog
+2. Cart
+3. Orders
+4. Profile
+5. Logout
+0. Exit
+Choice: 
+=== Catalog ===
+1. List products
+2. Product details
+3. Search
+4. Filter and sort
+5. Browse categories
+6. Add review
+0. Back
+Choice: Product id: Rating (1-5): Comment: Review submitted.
+
+=== Catalog ===
+1. List products
+2. Product details
+3. Search
+4. Filter and sort
+5. Browse categories
+6. Add review
+0. Back
+Choice: 
+=== Customer Menu ===
+1. Catalog
+2. Cart
+3. Orders
+4. Profile
+5. Logout
+0. Exit
+Choice: Logged out.
+
+=== Guest Menu ===
+1. Auth (register / login / recover)
+2. Browse catalog
+0. Exit
+Choice: 
+=== Guest Menu ===
+1. Register
+2. Login
+3. Recover password
+0. Back
+Choice: Email or phone: Password: Login successful.
+
+=== Admin Menu ===
+1. Admin tools
+2. Catalog
+3. Profile
+4. Logout
+0. Exit
+Choice: 
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | stock=39 | active=true
+d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | stock=30 | active=true
+2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | stock=50 | active=true
+8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | stock=25 | active=true
+
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: Product id: Stock change (+/-): Stock adjusted.
+2026-11-06T14:54:11.552927500 | 40 -> 39 | ORDER_PAID
+2026-11-06T14:54:11.559917600 | 39 -> 40 | MANUAL_ADJUSTMENT
+
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: 1. All orders
+2. Pending payment
+3. Paid
+4. Order details
+Choice: 3cdfff13-4e24-4a97-8d8d-52f90a4e51d5 | PAID | 34.50
+
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: Product id: Product deactivated.
+
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | stock=40 | active=false
+d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | stock=30 | active=true
+2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | stock=50 | active=true
+8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | stock=25 | active=true
+
+=== Admin Menu ===
+1. Inventory overview
+2. Adjust stock
+3. Create product
+4. Edit product
+5. Deactivate product
+6. Manage orders
+0. Back
+Choice: 
+=== Admin Menu ===
+1. Admin tools
+2. Catalog
+3. Profile
+4. Logout
+0. Exit
+Choice: Logged out.
+
+=== Guest Menu ===
+1. Auth (register / login / recover)
+2. Browse catalog
+0. Exit
+Choice: Goodbye.

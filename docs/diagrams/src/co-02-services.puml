@@ -1,0 +1,77 @@
+@startuml co-02-services
+!include _style.iuml
+title CO-2: Component diagram - service components, provided / required interfaces and in-memory stores
+
+skinparam component {
+  BackgroundColor<<service>> #F3E8FD
+  BorderColor<<service>> #8E44AD
+  BackgroundColor<<store>> #FFFFFF
+  BorderColor<<store>> #999999
+  BackgroundColor<<cli>> #E6F7F8
+  BorderColor<<cli>> #1B8A94
+}
+
+component "Console menus" as Menus <<cli>>
+
+component "UserService" as US <<service>>
+component "AuthService" as AS <<service>>
+component "PasswordHasher" as PH <<service>>
+component "AddressService" as ADS <<service>>
+component "CategoryService" as CS <<service>>
+component "ProductService" as PS <<service>>
+component "CartService" as CRT <<service>>
+component "OrderService" as OS <<service>>
+component "InventoryService" as IS <<service>>
+component "PaymentService" as PAY <<service>>
+component "ReviewService" as RS <<service>>
+component "SimulatedPaymentGateway" as SPG <<service>>
+
+interface "PaymentGateway" as PGI
+
+database "usersById" as dUsers
+database "resetTokensByValue" as dTokens
+database "categoriesById" as dCats
+database "productsById" as dProds
+database "cartsByUserId" as dCarts
+database "ordersById" as dOrders
+database "inventoryLogs" as dLogs
+database "paymentsById" as dPays
+database "reviewsById" as dRevs
+
+SPG -up- PGI
+PAY -( PGI
+
+US --> PH
+AS --> US
+AS --> PH
+PS --> CS
+CRT --> PS
+OS --> CRT
+IS --> PS
+PAY --> OS
+PAY --> IS
+PAY --> CRT
+RS --> PS
+RS --> OS
+
+US .. dUsers
+AS .. dTokens
+CS .. dCats
+PS .. dProds
+CRT .. dCarts
+OS .. dOrders
+IS .. dLogs
+PAY .. dPays
+RS .. dRevs
+
+Menus ..> US
+Menus ..> AS
+Menus ..> ADS
+Menus ..> CS
+Menus ..> PS
+Menus ..> CRT
+Menus ..> OS
+Menus ..> PAY
+Menus ..> IS
+Menus ..> RS
+@enduml

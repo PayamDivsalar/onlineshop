@@ -1,0 +1,83 @@
+﻿@startuml cd-16-bootstrap
+!include _style.iuml
+title CD-16: Bootstrap - Main, AppContext and DataSeeder (org.example)
+
+class Main <<boot>> {
+  - Main()
+  {static} + main(args : String[]) : void
+}
+
+class AppContext <<boot>> {
+  - userService : UserService
+  - authService : AuthService
+  - addressService : AddressService
+  - categoryService : CategoryService
+  - productService : ProductService
+  - cartService : CartService
+  - orderService : OrderService
+  - paymentService : PaymentService
+  - inventoryService : InventoryService
+  - reviewService : ReviewService
+  --
+  {static} + create() : AppContext
+  + getUserService() : UserService
+  + getAuthService() : AuthService
+  + getAddressService() : AddressService
+  + getCategoryService() : CategoryService
+  + getProductService() : ProductService
+  + getCartService() : CartService
+  + getOrderService() : OrderService
+  + getPaymentService() : PaymentService
+  + getInventoryService() : InventoryService
+  + getReviewService() : ReviewService
+}
+
+class DataSeeder <<boot>> {
+  {static} - ADMIN_EMAIL : String = "admin@shop.com"
+  {static} - ADMIN_PASSWORD : String = "Admin@123"
+  --
+  + seed(context : AppContext) : void
+}
+
+class UserService <<service>>
+class AuthService <<service>>
+class AddressService <<service>>
+class CategoryService <<service>>
+class ProductService <<service>>
+class CartService <<service>>
+class OrderService <<service>>
+class PaymentService <<service>>
+class InventoryService <<service>>
+class ReviewService <<service>>
+class PasswordHasher <<service>>
+class SimulatedPaymentGateway <<service>>
+class MainMenu <<cli>>
+class "Auth/Profile/Catalog/Cart/Order/AdminMenu" as Menus <<cli>>
+class ConsoleIO <<cli>>
+class SessionContext <<cli>>
+class ConsoleFormatter <<cli>>
+
+Main ..> AppContext : <<create>>
+Main ..> DataSeeder : <<create>>
+Main ..> ConsoleIO : <<create>>
+Main ..> SessionContext : <<create>>
+Main ..> ConsoleFormatter : <<create>>
+Main ..> Menus : <<create>> (6 menus)
+Main ..> MainMenu : <<create>> + run()
+DataSeeder ..> AppContext : <<use>>
+
+AppContext "1" *-- "1" UserService
+AppContext "1" *-- "1" AuthService
+AppContext "1" *-- "1" AddressService
+AppContext "1" *-- "1" CategoryService
+AppContext "1" *-- "1" ProductService
+AppContext "1" *-- "1" CartService
+AppContext "1" *-- "1" OrderService
+AppContext "1" *-- "1" PaymentService
+AppContext "1" *-- "1" InventoryService
+AppContext "1" *-- "1" ReviewService
+AppContext ..> PasswordHasher : <<create>>
+AppContext ..> SimulatedPaymentGateway : <<create>>
+
+@enduml
+

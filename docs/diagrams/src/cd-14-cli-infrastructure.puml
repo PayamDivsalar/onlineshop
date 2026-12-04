@@ -1,0 +1,85 @@
+﻿@startuml cd-14-cli-infrastructure
+!include _style.iuml
+title CD-14: CLI infrastructure - MainMenu, SessionContext, ConsoleIO, ConsoleFormatter, CliMessages (org.example.cli)
+
+class MainMenu <<cli>> {
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - authMenu : AuthMenu
+  - profileMenu : ProfileMenu
+  - catalogMenu : CatalogMenu
+  - cartMenu : CartMenu
+  - orderMenu : OrderMenu
+  - adminMenu : AdminMenu
+  --
+  + run() : void
+}
+
+class SessionContext <<cli>> {
+  - currentSession : UserSession
+  --
+  + startSession(session : UserSession) : void
+  + endSession() : void
+  + isLoggedIn() : boolean
+  + getCurrentUser() : Optional<User>
+  + getCurrentSession() : Optional<UserSession>
+  + requireUser() : User
+}
+
+class ConsoleIO <<cli>> {
+  - scanner : Scanner
+  --
+  + ConsoleIO(scanner : Scanner)
+  + readLine(prompt : String) : String
+  + readInt(prompt : String) : int
+  + readDecimal(prompt : String) : BigDecimal
+  + readConfirmation(prompt : String) : boolean
+  + printLine(message : String) : void
+  + printError(message : String) : void
+  + printHeader(title : String) : void
+}
+
+class ConsoleFormatter <<cli>> {
+  + formatProductRow(product : Product) : String
+  + formatProductDetails(product : Product) : String
+  + formatCart(cart : Cart) : String
+  + formatOrder(order : Order) : String
+  + formatProfile(user : User) : String
+  + formatAddress(address : Address) : String
+  + formatReview(review : Review) : String
+  + formatInventory(product : Product) : String
+}
+
+class CliMessages <<cli>> {
+  {static} + ERROR_PREFIX : String = "Error: "
+  {static} + LOGIN_REQUIRED : String
+  {static} + APP_TITLE : String
+  {static} + ... 139 more String constants
+}
+
+class AuthMenu <<cli>>
+class ProfileMenu <<cli>>
+class CatalogMenu <<cli>>
+class CartMenu <<cli>>
+class OrderMenu <<cli>>
+class AdminMenu <<cli>>
+class UserSession <<entity>>
+class User <<entity>>
+class Scanner
+
+MainMenu --> ConsoleIO
+MainMenu --> SessionContext
+MainMenu --> AuthMenu
+MainMenu --> ProfileMenu
+MainMenu --> CatalogMenu
+MainMenu --> CartMenu
+MainMenu --> OrderMenu
+MainMenu --> AdminMenu
+SessionContext --> "0..1" UserSession : currentSession
+SessionContext ..> User : <<use>>
+ConsoleIO --> "1" Scanner : scanner
+ConsoleIO ..> CliMessages : <<use>>
+ConsoleFormatter ..> CliMessages : <<use>>
+
+@enduml
+

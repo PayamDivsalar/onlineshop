@@ -1,0 +1,63 @@
+﻿@startuml cd-02-domain-overview
+!include _style.iuml
+title CD-2: Domain model - relationships and multiplicities (members hidden; see CD-3 to CD-9)
+
+class User <<entity>>
+class Address <<entity>>
+class Category <<entity>>
+class Product <<entity>>
+class Cart <<entity>>
+class CartItem <<entity>>
+class Order <<entity>>
+class Payment <<entity>>
+class Review <<entity>>
+class InventoryLog <<entity>>
+class PasswordResetToken <<entity>>
+class UserSession <<entity>>
+
+class OrderItem <<vo>>
+class ShippingAddress <<vo>>
+class ReviewContent <<vo>>
+class StockChange <<vo>>
+class ProductDraft <<vo>>
+class ProductFilter <<vo>>
+
+enum UserRole <<enum>>
+enum OrderStatus <<enum>>
+enum PaymentStatus <<enum>>
+enum StockChangeReason <<enum>>
+
+User "1" *-- "0..*" Address : addresses
+User --> "1" UserRole : role
+Cart "0..1" --> "1" User : customer
+Cart "1" *-- "0..*" CartItem : items
+CartItem "*" --> "1" Product : product
+Product "*" --> "1" Category : category
+
+Order "*" --> "1" User : customer
+Order "1" *-- "1..*" OrderItem : items
+Order "1" *-- "1" ShippingAddress : shippingAddress
+Order --> "1" OrderStatus : status
+Payment "*" --> "1" Order : order
+Payment --> "1" PaymentStatus : status
+
+Review "*" --> "1" Product : product
+Review "*" --> "1" User : author
+Review "1" *-- "1" ReviewContent : content
+InventoryLog "*" --> "1" Product : product
+InventoryLog "*" --> "1" User : changedBy
+InventoryLog "1" *-- "1" StockChange : change
+StockChange --> "1" StockChangeReason : reason
+
+PasswordResetToken "*" --> "1" User : user
+UserSession "*" --> "1" User : user
+
+OrderItem ..> CartItem : <<snapshot of>>
+ShippingAddress ..> Address : <<snapshot of>>
+Order ..> Cart : <<use>> place()
+Product ..> ProductDraft : <<use>>
+ProductDraft --> "1" Category
+ProductFilter ..> Product : <<use>> matches()
+
+@enduml
+

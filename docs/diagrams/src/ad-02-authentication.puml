@@ -1,0 +1,46 @@
+@startuml ad-02-authentication
+!include _style.iuml
+title AD-2: Registration, login and logout (AuthMenu, UserService, AuthService)
+
+start
+:Guest Menu: 1 Register, 2 Login, 3 Recover password (AD-3);
+switch (choice)
+case (Register)
+  :read email, phone, password;
+  :UserService.registerCustomer(email, phone, rawPassword);
+  if (password >= 8 chars, email / phone well-formed,
+  at least one of them given, not used by another user?) then (no)
+    :throw ValidationException
+    or DuplicateEntityException; <<err>>
+    stop
+  else (yes)
+    :hash = PasswordHasher.hash(rawPassword);
+    :User.registerCustomer(email, phone, hash)
+    role = CUSTOMER;
+    :usersById.put(user.id, user);
+    :print "Registration successful.";
+  endif
+case (Login)
+  :read identifier, password;
+  :AuthService.login(identifier, rawPassword);
+  :user = UserService.findByIdentifier(identifier)
+  (email ignoring case, or exact phone);
+  if (user found and
+  PasswordHasher.matches(rawPassword, user.passwordHash)?) then (no)
+    :throw AuthenticationException "Invalid credentials"
+    (same message for unknown user and wrong password); <<err>>
+    stop
+  else (yes)
+    :session = UserSession.start(user);
+    :SessionContext.startSession(session);
+    :print "Login successful.";
+    :MainMenu shows the Customer or Admin menu;
+  endif
+case (Logout)
+  :AuthService.logout(session)
+  session.end() sets endedAt;
+  :SessionContext.endSession();
+  :print "Logged out.";
+endswitch
+stop
+@enduml

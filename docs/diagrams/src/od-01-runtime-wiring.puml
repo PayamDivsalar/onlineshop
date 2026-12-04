@@ -1,0 +1,71 @@
+@startuml od-01-runtime-wiring
+!include _style.iuml
+title OD-1: Runtime object graph created by AppContext.create() - services, gateway and their in-memory stores
+
+object "main : Main" as main
+object "ctx : AppContext" as ctx
+object "seeder : DataSeeder" as seeder
+
+object "hasher : PasswordHasher" as hasher {
+  ALGORITHM = "SHA-256"
+  SALT_BYTES = 16
+}
+object "gateway : SimulatedPaymentGateway" as gateway
+object "userService : UserService" as userService {
+  usersById = { 2 users : admin, sara }
+}
+object "authService : AuthService" as authService {
+  resetTokensByValue = { }
+}
+object "addressService : AddressService" as addressService
+object "categoryService : CategoryService" as categoryService {
+  categoriesById = { 3 categories }
+}
+object "productService : ProductService" as productService {
+  productsById = { 4 products }
+}
+object "cartService : CartService" as cartService {
+  cartsByUserId = { sara -> cart }
+}
+object "orderService : OrderService" as orderService {
+  ordersById = { 1 order }
+}
+object "inventoryService : InventoryService" as inventoryService {
+  inventoryLogs = [ 2 logs ]
+}
+object "paymentService : PaymentService" as paymentService {
+  paymentsById = { 2 payments }
+}
+object "reviewService : ReviewService" as reviewService {
+  reviewsById = { 1 review }
+}
+
+main ..> ctx : create()
+main ..> seeder : seed(ctx)
+seeder ..> ctx
+
+ctx *-- userService
+ctx *-- authService
+ctx *-- addressService
+ctx *-- categoryService
+ctx *-- productService
+ctx *-- cartService
+ctx *-- orderService
+ctx *-- paymentService
+ctx *-- inventoryService
+ctx *-- reviewService
+
+userService --> hasher : passwordHasher
+authService --> userService : userService
+authService --> hasher : passwordHasher
+productService --> categoryService : categoryService
+cartService --> productService : productService
+orderService --> cartService : cartService
+inventoryService --> productService : productService
+paymentService --> orderService : orderService
+paymentService --> inventoryService : inventoryService
+paymentService --> cartService : cartService
+paymentService --> gateway : gateway
+reviewService --> productService : productService
+reviewService --> orderService : orderService
+@enduml

@@ -1,0 +1,106 @@
+@startuml od-03-paid-order-review
+!include _style.iuml
+title OD-3: Snapshot S2 - retry succeeded: order PAID, stock deducted, cart cleared, inventory logged, review added
+
+object "sara : User" as sara {
+  id = "b7e2f4a1..."
+  fullName = "Sara Ahmadi"
+  role = CUSTOMER
+}
+
+object "cart : Cart" as cart {
+  id = "ca77aa10..."
+  items = [ ]
+}
+
+object "order : Order" as order {
+  id = "0d42be77..."
+  status = PAID
+  totalAmount = 299.88
+  createdAt = 2026-12-04T10:12:00
+}
+object "item1 : OrderItem" as item1 {
+  productName = "Wireless Headphones"
+  unitPrice = 129.99
+  quantity = 2
+}
+object "item2 : OrderItem" as item2 {
+  productName = "USB-C Charger"
+  unitPrice = 39.90
+  quantity = 1
+}
+
+object "payment1 : Payment" as payment1 {
+  id = "5a110c3d..."
+  amount = 299.88
+  status = FAILED
+  failureReason = "Card declined by simulated gateway"
+}
+object "payment2 : Payment" as payment2 {
+  id = "5a1257be..."
+  amount = 299.88
+  status = SUCCESSFUL
+  gatewayReference = "7c9e41d2-..."
+  failureReason = null
+  createdAt = 2026-12-04T10:17:39
+  completedAt = 2026-12-04T10:17:40
+}
+
+object "headphones : Product" as headphones {
+  id = "9f31b6c0..."
+  name = "Wireless Headphones"
+  price = 129.99
+  stockQuantity = 23
+  salesCount = 2
+  ratingSum = 5
+  ratingCount = 1
+}
+object "charger : Product" as charger {
+  id = "c4d8e3f5..."
+  name = "USB-C Charger"
+  price = 39.90
+  stockQuantity = 49
+  salesCount = 1
+  ratingSum = 0
+  ratingCount = 0
+}
+
+object "log1 : InventoryLog" as log1 {
+  id = "10910a5e..."
+  quantityBefore = 25
+  quantityAfter = 23
+  change = StockChange(-2, ORDER_PAID)
+  createdAt = 2026-12-04T10:17:40
+}
+object "log2 : InventoryLog" as log2 {
+  id = "10921b6f..."
+  quantityBefore = 50
+  quantityAfter = 49
+  change = StockChange(-1, ORDER_PAID)
+  createdAt = 2026-12-04T10:17:40
+}
+
+object "review : Review" as review {
+  id = "7e11c2a4..."
+  content = ReviewContent(rating = 5, comment = "Great sound quality")
+  createdAt = 2026-12-04T10:25:00
+}
+
+cart --> sara : customer
+order --> sara : customer
+order *-- item1 : items
+order *-- item2 : items
+payment1 --> order : order
+payment2 --> order : order
+
+log1 --> headphones : product
+log1 --> sara : changedBy
+log2 --> charger : product
+log2 --> sara : changedBy
+
+review --> headphones : product
+review --> sara : author
+
+item1 ..> headphones : <<snapshot of>>
+item2 ..> charger : <<snapshot of>>
+@enduml

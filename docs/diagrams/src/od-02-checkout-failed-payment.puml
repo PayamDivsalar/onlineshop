@@ -1,0 +1,129 @@
+@startuml od-02-checkout-failed-payment
+!include _style.iuml
+title OD-2: Snapshot S1 - order placed (PENDING_PAYMENT) and the first payment attempt FAILED (card ending 0000)
+
+object "sara : User" as sara {
+  id = "b7e2f4a1..."
+  fullName = "Sara Ahmadi"
+  email = "sara@example.com"
+  phone = "09121234567"
+  passwordHash = "<saltHex>:<hashHex>"
+  role = CUSTOMER
+  createdAt = 2026-12-04T10:00:00
+}
+
+object "home : Address" as home {
+  id = "ad5c01e9..."
+  title = "Home"
+  recipientName = "Sara Ahmadi"
+  phone = "09121234567"
+  country = "Iran"
+  city = "Tehran"
+  street = "Valiasr St. 12"
+  postalCode = "1234567890"
+  defaultAddress = true
+}
+
+object "session : UserSession" as session {
+  id = "5e55a001..."
+  startedAt = 2026-12-04T10:03:00
+  endedAt = null
+}
+
+object "electronics : Category" as electronics {
+  id = "e1ec7a02..."
+  name = "Electronics"
+  active = true
+}
+
+object "headphones : Product" as headphones {
+  id = "9f31b6c0..."
+  name = "Wireless Headphones"
+  price = 129.99
+  stockQuantity = 25
+  brand = "SoundMax"
+  active = true
+  salesCount = 0
+  ratingSum = 0
+  ratingCount = 0
+}
+
+object "charger : Product" as charger {
+  id = "c4d8e3f5..."
+  name = "USB-C Charger"
+  price = 39.90
+  stockQuantity = 50
+  brand = "Powerly"
+  active = true
+  salesCount = 0
+  ratingSum = 0
+  ratingCount = 0
+}
+
+object "cart : Cart" as cart {
+  id = "ca77aa10..."
+}
+object "line1 : CartItem" as line1 {
+  quantity = 2
+}
+object "line2 : CartItem" as line2 {
+  quantity = 1
+}
+
+object "order : Order" as order {
+  id = "0d42be77..."
+  status = PENDING_PAYMENT
+  totalAmount = 299.88
+  createdAt = 2026-12-04T10:12:00
+}
+object "item1 : OrderItem" as item1 {
+  productId = "9f31b6c0..."
+  productName = "Wireless Headphones"
+  unitPrice = 129.99
+  quantity = 2
+}
+object "item2 : OrderItem" as item2 {
+  productId = "c4d8e3f5..."
+  productName = "USB-C Charger"
+  unitPrice = 39.90
+  quantity = 1
+}
+object "shipTo : ShippingAddress" as shipTo {
+  recipientName = "Sara Ahmadi"
+  phone = "09121234567"
+  country = "Iran"
+  city = "Tehran"
+  street = "Valiasr St. 12"
+  postalCode = "1234567890"
+}
+
+object "payment1 : Payment" as payment1 {
+  id = "5a110c3d..."
+  amount = 299.88
+  status = FAILED
+  gatewayReference = null
+  failureReason = "Card declined by simulated gateway"
+  createdAt = 2026-12-04T10:15:02
+  completedAt = 2026-12-04T10:15:02
+}
+
+sara *-- home : addresses
+session --> sara : user
+cart --> sara : customer
+cart *-- line1 : items
+cart *-- line2 : items
+line1 --> headphones : product
+line2 --> charger : product
+headphones --> electronics : category
+charger --> electronics : category
+
+order --> sara : customer
+order *-- item1 : items
+order *-- item2 : items
+order *-- shipTo : shippingAddress
+payment1 --> order : order
+
+item1 ..> headphones : <<snapshot of>>
+item2 ..> charger : <<snapshot of>>
+shipTo ..> home : <<snapshot of>>
+@enduml

@@ -1,0 +1,39 @@
+@startuml ad-08-review
+!include _style.iuml
+title AD-8: Adding a product review (CatalogMenu.addReview, ReviewService.addReview)
+
+start
+:read productId, rating, comment;
+:user = SessionContext.requireUser();
+if (user logged in?) then (no - guest)
+  :throw AuthenticationException "Please log in first."; <<err>>
+  stop
+endif
+:ReviewService.addReview(user, productId, ReviewRequest(rating, comment));
+if (OrderService.hasPurchased(user, productId)?
+a PAID order of the user contains the product) then (no)
+  :throw InvalidOperationException
+  "has not purchased product"; <<err>>
+  stop
+elseif (user has not reviewed this product yet?) then (no)
+  :throw DuplicateEntityException; <<err>>
+  stop
+endif
+:product = ProductService.findProductById(productId);
+:content = ReviewContent.of(Rating.of(rating), comment);
+if (rating in 1..5 and comment not blank
+and at most 500 characters?) then (no)
+  :throw ValidationException; <<err>>
+  stop
+endif
+:review = Review.create(product, user, content);
+:reviewsById.put(review.id, review);
+:product.recordRating(rating)
+ratingSum += value, ratingCount += 1;
+:print "Review submitted.";
+note right
+  Review.getAuthorDisplayName() later shows only
+  the first name of the author (or "Customer").
+end note
+stop
+@enduml

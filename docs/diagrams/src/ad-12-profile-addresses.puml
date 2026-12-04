@@ -1,0 +1,76 @@
+﻿@startuml ad-12-profile-addresses
+!include _style.iuml
+title AD-12: Profile and address management (ProfileMenu, UserService, AddressService, User)
+
+start
+:ProfileMenu.show()  (customer or admin);
+switch (choice)
+case (1 View profile)
+  :UserService.getProfile(user);
+  :print profile (id, name, email, phone, role)
+  and every address of the user;
+case (2 Edit profile)
+  :io.readLine(fullName), io.readLine(email), io.readLine(phone);
+  :UserService.updateProfile(user, new ProfileUpdateRequest(...));
+  :parse optional Email / PhoneNumber;
+  if (email and phone both blank?) then (yes)
+    :throw ValidationException
+    "Email or phone is required"; <<err>>
+    stop
+  endif
+  if (email or phone used by another user?) then (yes)
+    :throw DuplicateEntityException; <<err>>
+    stop
+  endif
+  :user.updateProfile(fullName, email, phone);
+  :print "Profile updated.";
+case (3 Add address)
+  :read title, recipient name, phone, country,
+  city, street, postal code;
+  :AddressService.addAddress(user, request);
+  :Address.builder()...build()
+  PhoneNumber.of(phone); postal code must match [0-9]{5,10};
+  if (a field is blank, phone or postal code invalid?) then (yes)
+    :throw ValidationException; <<err>>
+    stop
+  endif
+  :user.addAddress(address);
+  if (it is the first address of the user?) then (yes)
+    :address.markAsDefault();
+  endif
+  :print "Address added. Id: <addressId>";
+case (4 Edit address)
+  :io.readLine(addressId) and the same fields as above;
+  :AddressService.updateAddress(user, addressId, request);
+  if (address does not belong to the user?) then (yes)
+    :throw AccessDeniedException; <<err>>
+    stop
+  endif
+  :build a validated Address and
+  existing.applyChanges(changes)  (id and default flag unchanged);
+  :print "Address updated.";
+case (5 Delete address)
+  :io.readLine(addressId);
+  :AddressService.deleteAddress(user, addressId);
+  if (address does not belong to the user?) then (yes)
+    :throw AccessDeniedException; <<err>>
+    stop
+  endif
+  :user.removeAddress(addressId);
+  if (it was the default and other addresses remain?) then (yes)
+    :first remaining address becomes the default;
+  endif
+  :print "Address deleted.";
+case (6 Set default)
+  :io.readLine(addressId);
+  :AddressService.makeDefault(user, addressId);
+  if (address does not belong to the user?) then (yes)
+    :throw AccessDeniedException; <<err>>
+    stop
+  endif
+  :unmark all addresses, mark the selected one;
+  :print "Default address updated.";
+endswitch
+stop
+@enduml
+

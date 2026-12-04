@@ -1,0 +1,55 @@
+@startuml ad-01-startup-main-loop
+!include _style.iuml
+title AD-1: Application start-up and main menu loop (Main, MainMenu)
+
+start
+partition "Main.main()" {
+  :AppContext.create()
+  wire PasswordHasher, 10 services and
+  SimulatedPaymentGateway (constructor injection);
+  :new DataSeeder().seed(context)
+  admin@shop.com, 3 categories, 4 products;
+  :create ConsoleIO(Scanner(System.in)),
+  SessionContext, ConsoleFormatter
+  and the 6 menus (Auth, Profile, Catalog,
+  Cart, Order, Admin);
+  :new MainMenu(...).run();
+}
+:print header "Online Shop";
+:running = true;
+while (running?) is (yes)
+  if (sessionContext.isLoggedIn()?) then (no)
+    :Guest Menu
+    1 Register / Login / Recover
+    2 Browse catalog
+    0 Exit;
+  elseif (user.getRole() == ADMIN?) then (yes)
+    :Admin Menu
+    1 Admin tools   2 Catalog
+    3 Profile   4 Logout   0 Exit;
+  else (no - CUSTOMER)
+    :Customer Menu
+    1 Catalog   2 Cart   3 Orders
+    4 Profile   5 Logout   0 Exit;
+  endif
+  :choice = io.readInt("Choice");
+  if (choice == 0?) then (yes)
+    :running = false;
+  elseif (choice is one of the options shown?) then (yes)
+    :open the matching sub-menu / action:
+    AuthMenu.showGuestMenu(), CatalogMenu.show(),
+    CartMenu.show(), OrderMenu.show(),
+    ProfileMenu.show(), AdminMenu.show()
+    or AuthMenu.logout();
+  else (no)
+    :print "Error: Invalid menu choice."; <<err>>
+  endif
+  note right
+    A DomainException escaping a menu is caught by
+    MainMenu.run(): io.printError(message),
+    and the loop continues.
+  end note
+endwhile (no)
+:print "Goodbye.";
+stop
+@enduml

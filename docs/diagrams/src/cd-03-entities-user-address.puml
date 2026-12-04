@@ -1,0 +1,89 @@
+﻿@startuml cd-03-entities-user-address
+!include _style.iuml
+title CD-3: Entities - User and Address (org.example.model)
+
+class User <<entity>> {
+  {static} + MIN_PASSWORD_LENGTH : int = 8
+  - id : String
+  - fullName : String
+  - email : Email
+  - phone : PhoneNumber
+  - passwordHash : String
+  - role : UserRole
+  - createdAt : LocalDateTime
+  - addresses : List<Address>
+  --
+  {static} + registerCustomer(email : Email, phone : PhoneNumber, passwordHash : String) : User
+  {static} + createAdmin(email : Email, passwordHash : String) : User
+  + isAdmin() : boolean
+  + assertAdmin() : void
+  + hasIdentifier(identifier : String) : boolean
+  + hasPasswordHash(passwordHash : String) : boolean
+  + changePasswordHash(newPasswordHash : String) : void
+  + updateProfile(fullName : String, email : Email, phone : PhoneNumber) : void
+  + addAddress(address : Address) : void
+  + removeAddress(addressId : String) : void
+  + findAddress(addressId : String) : Optional<Address>
+  + ownsAddress(addressId : String) : boolean
+  + getDefaultAddress() : Optional<Address>
+  + makeDefaultAddress(addressId : String) : void
+  + getAddresses() : List<Address>
+}
+
+class Address <<entity>> {
+  - id : String
+  - title : String
+  - recipientName : String
+  - phone : PhoneNumber
+  - country : String
+  - city : String
+  - street : String
+  - postalCode : String
+  - defaultAddress : boolean
+  --
+  {static} + builder() : Address.Builder
+  + applyChanges(source : Address) : void
+  + markAsDefault() : void
+  + unmarkAsDefault() : void
+  + isDefaultAddress() : boolean
+  + toShippingAddress() : ShippingAddress
+}
+
+class "Address.Builder" as AddressBuilder <<entity>> {
+  - title : String
+  - recipientName : String
+  - phone : PhoneNumber
+  - country : String
+  - city : String
+  - street : String
+  - postalCode : String
+  --
+  + title(title : String) : Builder
+  + recipientName(recipientName : String) : Builder
+  + phone(phone : PhoneNumber) : Builder
+  + country(country : String) : Builder
+  + city(city : String) : Builder
+  + street(street : String) : Builder
+  + postalCode(postalCode : String) : Builder
+  + build() : Address
+}
+
+class Email <<vo>>
+class PhoneNumber <<vo>>
+class ShippingAddress <<vo>>
+enum UserRole <<enum>> {
+  CUSTOMER
+  ADMIN
+}
+
+User "1" *-- "0..*" Address : addresses
+User --> "0..1" Email : email
+User --> "0..1" PhoneNumber : phone
+User --> "1" UserRole : role
+Address --> "1" PhoneNumber : phone
+Address +-- AddressBuilder
+AddressBuilder ..> Address : <<create>>
+Address ..> ShippingAddress : <<create>>
+
+@enduml
+

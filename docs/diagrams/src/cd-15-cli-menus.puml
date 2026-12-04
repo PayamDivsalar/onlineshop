@@ -1,0 +1,125 @@
+﻿@startuml cd-15-cli-menus
+!include _style.iuml
+title CD-15: CLI menus and the services they call (org.example.cli)
+
+class AuthMenu <<cli>> {
+  - authService : AuthService
+  - userService : UserService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  --
+  + showGuestMenu() : void
+  + register() : void
+  + login() : void
+  + logout() : void
+  + recoverPassword() : void
+}
+
+class ProfileMenu <<cli>> {
+  - userService : UserService
+  - addressService : AddressService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - formatter : ConsoleFormatter
+  --
+  + show() : void
+  + viewProfile() : void
+  + editProfile() : void
+  + addAddress() : void
+  + editAddress() : void
+  + deleteAddress() : void
+  + setDefaultAddress() : void
+}
+
+class CatalogMenu <<cli>> {
+  - productService : ProductService
+  - categoryService : CategoryService
+  - reviewService : ReviewService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - formatter : ConsoleFormatter
+  --
+  + show() : void
+  + listProducts() : void
+  + showProductDetails() : void
+  + search() : void
+  + filterAndSort() : void
+  + browseCategories() : void
+  + addReview() : void
+}
+
+class CartMenu <<cli>> {
+  - cartService : CartService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - formatter : ConsoleFormatter
+  --
+  + show() : void
+  + addProduct() : void
+  + changeQuantity() : void
+  + removeProduct() : void
+  + clearCart() : void
+}
+
+class OrderMenu <<cli>> {
+  - orderService : OrderService
+  - paymentService : PaymentService
+  - addressService : AddressService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - formatter : ConsoleFormatter
+  --
+  + show() : void
+  + checkout() : void
+  + payOrder() : void
+  + listOrders() : void
+  + showOrderDetails() : void
+}
+
+class AdminMenu <<cli>> {
+  - productService : ProductService
+  - inventoryService : InventoryService
+  - orderService : OrderService
+  - categoryService : CategoryService
+  - io : ConsoleIO
+  - sessionContext : SessionContext
+  - formatter : ConsoleFormatter
+  --
+  + show() : void
+  + showInventory() : void
+  + adjustStock() : void
+  + createProduct() : void
+  + editProduct() : void
+  + deactivateProduct() : void
+  + manageOrders() : void
+}
+
+class UserService <<service>>
+class AuthService <<service>>
+class AddressService <<service>>
+class CategoryService <<service>>
+class ProductService <<service>>
+class CartService <<service>>
+class OrderService <<service>>
+class PaymentService <<service>>
+class InventoryService <<service>>
+class ReviewService <<service>>
+
+AuthMenu --> AuthService
+AuthMenu --> UserService
+ProfileMenu --> UserService
+ProfileMenu --> AddressService
+CatalogMenu --> ProductService
+CatalogMenu --> CategoryService
+CatalogMenu --> ReviewService
+CartMenu --> CartService
+OrderMenu --> OrderService
+OrderMenu --> PaymentService
+OrderMenu --> AddressService
+AdminMenu --> ProductService
+AdminMenu --> InventoryService
+AdminMenu --> OrderService
+AdminMenu --> CategoryService
+
+@enduml
+

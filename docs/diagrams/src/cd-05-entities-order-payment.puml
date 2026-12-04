@@ -1,0 +1,75 @@
+﻿@startuml cd-05-entities-order-payment
+!include _style.iuml
+title CD-5: Entities - Order and Payment (org.example.model)
+
+class Order <<entity>> {
+  - id : String
+  - customer : User
+  - items : List<OrderItem>
+  - shippingAddress : ShippingAddress
+  - status : OrderStatus
+  - totalAmount : Money
+  - createdAt : LocalDateTime
+  --
+  {static} + place(customer : User, cart : Cart, shippingAddress : ShippingAddress) : Order
+  + markAsPaid(paidAmount : Money) : void
+  + isPaid() : boolean
+  + isPendingPayment() : boolean
+  + isOwnedBy(userId : String) : boolean
+  + containsProduct(productId : String) : boolean
+  + getItems() : List<OrderItem>
+}
+
+class Payment <<entity>> {
+  - id : String
+  - order : Order
+  - amount : Money
+  - status : PaymentStatus
+  - gatewayReference : String
+  - failureReason : String
+  - createdAt : LocalDateTime
+  - completedAt : LocalDateTime
+  --
+  {static} + start(order : Order) : Payment
+  + markSuccessful(gatewayReference : String) : void
+  + markFailed(failureReason : String) : void
+  + isSuccessful() : boolean
+  + isFailed() : boolean
+  + isPending() : boolean
+  + getGatewayReference() : Optional<String>
+  + getFailureReason() : Optional<String>
+  + getCompletedAt() : Optional<LocalDateTime>
+}
+
+class User <<entity>>
+class Cart <<entity>>
+class OrderItem <<vo>> {
+  - productId : String
+  - productName : String
+  - unitPrice : Money
+  - quantity : int
+}
+class ShippingAddress <<vo>>
+class Money <<vo>>
+enum OrderStatus <<enum>> {
+  PENDING_PAYMENT
+  PAID
+}
+enum PaymentStatus <<enum>> {
+  PENDING
+  SUCCESSFUL
+  FAILED
+}
+
+Order "*" --> "1" User : customer
+Order "1" *-- "1..*" OrderItem : items
+Order "1" *-- "1" ShippingAddress : shippingAddress
+Order --> "1" OrderStatus : status
+Order --> "1" Money : totalAmount
+Order ..> Cart : <<use>> place()
+Payment "*" --> "1" Order : order
+Payment --> "1" PaymentStatus : status
+Payment --> "1" Money : amount
+
+@enduml
+

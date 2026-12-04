@@ -1,0 +1,80 @@
+﻿@startuml cd-11-services-identity
+!include _style.iuml
+title CD-11: Services - UserService, AuthService, PasswordHasher, AddressService (org.example.service)
+
+class UserService <<service>> {
+  - usersById : Map<String, User>
+  - passwordHasher : PasswordHasher
+  --
+  + UserService(passwordHasher : PasswordHasher)
+  + registerCustomer(email : String, phone : String, rawPassword : String) : User
+  + registerAdmin(email : String, rawPassword : String) : User
+  + getProfile(user : User) : User
+  + updateProfile(user : User, request : ProfileUpdateRequest) : void
+  + findByIdentifier(identifier : String) : Optional<User>
+}
+
+class AuthService <<service>> {
+  - userService : UserService
+  - passwordHasher : PasswordHasher
+  - resetTokensByValue : Map<String, PasswordResetToken>
+  --
+  + AuthService(userService : UserService, passwordHasher : PasswordHasher)
+  + login(identifier : String, rawPassword : String) : UserSession
+  + logout(session : UserSession) : void
+  + requestPasswordReset(identifier : String) : PasswordResetToken
+  + resetPassword(tokenValue : String, newRawPassword : String) : void
+}
+
+class PasswordHasher <<service>> {
+  {static} - ALGORITHM : String = "SHA-256"
+  {static} - SALT_BYTES : int = 16
+  {static} - SEPARATOR : String = ":"
+  - secureRandom : SecureRandom
+  --
+  + hash(rawPassword : String) : String
+  + matches(rawPassword : String, passwordHash : String) : boolean
+}
+
+class AddressService <<service>> {
+  + addAddress(user : User, request : AddressRequest) : Address
+  + updateAddress(user : User, addressId : String, request : AddressRequest) : void
+  + deleteAddress(user : User, addressId : String) : void
+  + makeDefault(user : User, addressId : String) : void
+  + listAddresses(user : User) : List<Address>
+}
+
+class ProfileUpdateRequest <<dto>> {
+  fullName : String
+  email : String
+  phone : String
+}
+
+class AddressRequest <<dto>> {
+  title : String
+  recipientName : String
+  phone : String
+  country : String
+  city : String
+  street : String
+  postalCode : String
+}
+
+class User <<entity>>
+class UserSession <<entity>>
+class PasswordResetToken <<entity>>
+class Address <<entity>>
+
+UserService --> PasswordHasher : hash()
+AuthService --> UserService : findByIdentifier()
+AuthService --> PasswordHasher : matches() / hash()
+UserService ..> ProfileUpdateRequest : <<use>>
+AddressService ..> AddressRequest : <<use>>
+
+UserService ..> User : <<create / store>>
+AuthService ..> UserSession : <<create>>
+AuthService ..> PasswordResetToken : <<create / store>>
+AddressService ..> Address : <<create>>
+
+@enduml
+

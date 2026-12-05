@@ -4,9 +4,8 @@ import static org.example.service.Guards.requireAdmin;
 import static org.example.service.Guards.requireUser;
 
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import org.example.repository.OrderRepository;
 import org.example.model.Address;
 import org.example.model.Cart;
 import org.example.model.Order;
@@ -19,20 +18,22 @@ import org.example.model.exception.ValidationException;
 /**
  * Manages in-memory order placement and lookups.
  */
-public class OrderService {
+public class OrderService implements OrderLookup {
 
-  private final Map<String, Order> ordersById = new HashMap<>();
+  private final OrderRepository orderRepository;
   private final CartService cartService;
 
   /**
    * Creates an order service.
    *
+   * @param orderRepository order store
    * @param cartService cart service
    */
-  public OrderService(CartService cartService) {
-    if (cartService == null) {
-      throw new ValidationException("CartService must not be null");
+  public OrderService(OrderRepository orderRepository, CartService cartService) {
+    if (orderRepository == null || cartService == null) {
+      throw new ValidationException("OrderService dependencies must not be null");
     }
+    this.orderRepository = orderRepository;
     this.cartService = cartService;
   }
 
@@ -53,7 +54,7 @@ public class OrderService {
         () -> new EntityNotFoundException("Address not found: " + addressId));
     Cart cart = cartService.getCart(user);
     Order order = Order.place(user, cart, address.toShippingAddress());
-    ordersById.put(order.getId(), order);
+    orderRepository.add(order);
     return order;
   }
 
@@ -65,7 +66,7 @@ public class OrderService {
    */
   public List<Order> getOrdersOf(User user) {
     requireUser(user);
-    return ordersById.values().stream()
+    return orderRepository.findAll().stream()
         .filter(order -> order.isOwnedBy(user.getId()))
         .sorted(Comparator.comparing(Order::getCreatedAt).reversed())
         .toList();
@@ -78,6 +79,7 @@ public class OrderService {
    * @param orderId order identifier
    * @return order
    */
+  @Override
   public Order getOrderDetails(User user, String orderId) {
     requireUser(user);
     Order order = findOrderById(orderId);
@@ -95,6 +97,7 @@ public class OrderService {
    * @param productId product identifier
    * @return true when purchased
    */
+  @Override
   public boolean hasPurchased(User user, String productId) {
     requireUser(user);
     return getOrdersOf(user).stream()
@@ -110,7 +113,7 @@ public class OrderService {
    */
   public List<Order> getAllOrders(User admin) {
     requireAdmin(admin);
-    return ordersById.values().stream()
+    return orderRepository.findAll().stream()
         .sorted(Comparator.comparing(Order::getCreatedAt).reversed())
         .toList();
   }
@@ -150,14 +153,12 @@ public class OrderService {
    * @param orderId order identifier
    * @return order
    */
+  @Override
   public Order findOrderById(String orderId) {
     if (orderId == null || orderId.isBlank()) {
       throw new ValidationException("Order id must not be blank");
     }
-    Order order = ordersById.get(orderId);
-    if (order == null) {
-      throw new EntityNotFoundException("Order not found: " + orderId);
-    }
-    return order;
+    return orderRepository.findById(orderId)
+        .orElseThrow(() -> new EntityNotFoundException("Order not found: " + orderId));
   }
 }

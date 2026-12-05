@@ -139,7 +139,7 @@ class UserStoryScenariosTest {
     User user = context.getUserService().registerCustomer("noadmin@shop.com", null, "Password1");
     assertThrows(
         AccessDeniedException.class,
-        () -> context.getInventoryService().getInventoryOverview(user));
+        () -> context.getProductService().listAllProducts(user));
   }
 
   @Test

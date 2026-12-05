@@ -2,9 +2,8 @@ package org.example.service;
 
 import static org.example.service.Guards.requireUser;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
+import org.example.repository.ReviewRepository;
 import org.example.model.Product;
 import org.example.model.Review;
 import org.example.model.User;
@@ -20,22 +19,27 @@ import org.example.service.request.ReviewRequest;
  */
 public class ReviewService {
 
-  private final Map<String, Review> reviewsById = new HashMap<>();
-  private final ProductService productService;
-  private final OrderService orderService;
+  private final ReviewRepository reviewRepository;
+  private final ProductLookup productLookup;
+  private final OrderLookup orderLookup;
 
   /**
    * Creates a review service.
    *
-   * @param productService product service
-   * @param orderService order service
+   * @param reviewRepository review store
+   * @param productLookup product lookup
+   * @param orderLookup order lookup
    */
-  public ReviewService(ProductService productService, OrderService orderService) {
-    if (productService == null || orderService == null) {
+  public ReviewService(
+      ReviewRepository reviewRepository,
+      ProductLookup productLookup,
+      OrderLookup orderLookup) {
+    if (reviewRepository == null || productLookup == null || orderLookup == null) {
       throw new ValidationException("ReviewService dependencies must not be null");
     }
-    this.productService = productService;
-    this.orderService = orderService;
+    this.reviewRepository = reviewRepository;
+    this.productLookup = productLookup;
+    this.orderLookup = orderLookup;
   }
 
   /**
@@ -50,21 +54,18 @@ public class ReviewService {
     if (request == null) {
       throw new ValidationException("Review request must not be null");
     }
-    if (!orderService.hasPurchased(user, productId)) {
+    if (!orderLookup.hasPurchased(user, productId)) {
       throw new InvalidOperationException(
           "User " + user.getId() + " has not purchased product " + productId);
     }
-    boolean alreadyReviewed = reviewsById.values().stream()
-        .anyMatch(review -> review.getAuthor().getId().equals(user.getId())
-            && review.getProduct().getId().equals(productId));
-    if (alreadyReviewed) {
+    if (reviewRepository.existsByAuthorAndProduct(user.getId(), productId)) {
       throw new DuplicateEntityException(
           "User " + user.getId() + " already reviewed product " + productId);
     }
-    Product product = productService.findProductById(productId);
+    Product product = productLookup.findProductById(productId);
     ReviewContent content = ReviewContent.of(Rating.of(request.rating()), request.comment());
     Review review = Review.create(product, user, content);
-    reviewsById.put(review.getId(), review);
+    reviewRepository.add(review);
     product.recordRating(content.getRating());
   }
 
@@ -75,9 +76,7 @@ public class ReviewService {
    * @return reviews
    */
   public List<Review> getReviewsOf(String productId) {
-    productService.findProductById(productId);
-    return reviewsById.values().stream()
-        .filter(review -> review.getProduct().getId().equals(productId))
-        .toList();
+    productLookup.findProductById(productId);
+    return reviewRepository.findByProductId(productId);
   }
 }

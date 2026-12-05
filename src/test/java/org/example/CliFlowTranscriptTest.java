@@ -147,6 +147,7 @@ class CliFlowTranscriptTest {
           formatter);
       CatalogMenu catalogMenu = new CatalogMenu(
           context.getProductService(),
+          context.getProductSearchService(),
           context.getCategoryService(),
           context.getReviewService(),
           io,

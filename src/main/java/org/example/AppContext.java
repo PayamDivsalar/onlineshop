@@ -1,8 +1,22 @@
 package org.example;
 
+import org.example.repository.CartRepository;
+import org.example.repository.CategoryRepository;
+import org.example.repository.InventoryLogRepository;
+import org.example.repository.OrderRepository;
 import org.example.repository.PasswordResetTokenRepository;
+import org.example.repository.PaymentRepository;
+import org.example.repository.ProductRepository;
+import org.example.repository.ReviewRepository;
 import org.example.repository.UserRepository;
+import org.example.repository.memory.InMemoryCartRepository;
+import org.example.repository.memory.InMemoryCategoryRepository;
+import org.example.repository.memory.InMemoryInventoryLogRepository;
+import org.example.repository.memory.InMemoryOrderRepository;
 import org.example.repository.memory.InMemoryPasswordResetTokenRepository;
+import org.example.repository.memory.InMemoryPaymentRepository;
+import org.example.repository.memory.InMemoryProductRepository;
+import org.example.repository.memory.InMemoryReviewRepository;
 import org.example.repository.memory.InMemoryUserRepository;
 import org.example.service.AddressService;
 import org.example.service.AuthService;
@@ -12,7 +26,9 @@ import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
 import org.example.service.PasswordRecoveryService;
+import org.example.service.PaymentProcessor;
 import org.example.service.PaymentService;
+import org.example.service.ProductSearchService;
 import org.example.service.ProductService;
 import org.example.service.ReviewService;
 import org.example.service.Sha256PasswordHasher;
@@ -32,6 +48,7 @@ public class AppContext {
   private final AddressService addressService;
   private final CategoryService categoryService;
   private final ProductService productService;
+  private final ProductSearchService productSearchService;
   private final CartService cartService;
   private final OrderService orderService;
   private final PaymentService paymentService;
@@ -42,24 +59,33 @@ public class AppContext {
     PasswordHasher passwordHasher = new Sha256PasswordHasher();
     UserRepository userRepository = new InMemoryUserRepository();
     PasswordResetTokenRepository tokenRepository = new InMemoryPasswordResetTokenRepository();
+    CategoryRepository categoryRepository = new InMemoryCategoryRepository();
+    ProductRepository productRepository = new InMemoryProductRepository();
+    CartRepository cartRepository = new InMemoryCartRepository();
+    OrderRepository orderRepository = new InMemoryOrderRepository();
+    PaymentRepository paymentRepository = new InMemoryPaymentRepository();
+    ReviewRepository reviewRepository = new InMemoryReviewRepository();
+    InventoryLogRepository inventoryLogRepository = new InMemoryInventoryLogRepository();
 
     userService = new UserService(userRepository, passwordHasher);
     authService = new AuthService(userService, passwordHasher);
     passwordRecoveryService =
         new PasswordRecoveryService(userService, passwordHasher, tokenRepository);
     addressService = new AddressService();
-    categoryService = new CategoryService();
-    productService = new ProductService(categoryService);
-    cartService = new CartService(productService);
-    orderService = new OrderService(cartService);
-    inventoryService = new InventoryService(productService);
+    categoryService = new CategoryService(categoryRepository);
+    productService = new ProductService(productRepository, categoryService);
+    productSearchService = new ProductSearchService(productRepository, categoryService);
+    cartService = new CartService(cartRepository, productService);
+    orderService = new OrderService(orderRepository, cartService);
+    inventoryService = new InventoryService(inventoryLogRepository, productService);
     PaymentGateway gateway = new SimulatedPaymentGateway();
+    PaymentProcessor paymentProcessor = new PaymentProcessor(inventoryService, cartService);
     paymentService = new PaymentService(
+        paymentRepository,
         orderService,
         gateway,
-        inventoryService,
-        cartService);
-    reviewService = new ReviewService(productService, orderService);
+        paymentProcessor);
+    reviewService = new ReviewService(reviewRepository, productService, orderService);
   }
 
   /**
@@ -123,6 +149,15 @@ public class AppContext {
    */
   public ProductService getProductService() {
     return productService;
+  }
+
+  /**
+   * Returns the product search service.
+   *
+   * @return product search service
+   */
+  public ProductSearchService getProductSearchService() {
+    return productSearchService;
   }
 
   /**

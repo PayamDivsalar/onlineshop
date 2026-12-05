@@ -34,7 +34,7 @@ class CheckoutSmokeTest {
     context.getAuthService().login("journey@shop.com", "Password1");
 
     Product product = context.getProductService().listActiveProducts().get(0);
-    context.getProductService().searchProducts("Wireless", null, null);
+    context.getProductSearchService().searchProducts("Wireless", null, null);
     context.getCartService().addToCart(user, product.getId(), 1);
 
     Address address = context.getAddressService().addAddress(

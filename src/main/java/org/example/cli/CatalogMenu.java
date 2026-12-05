@@ -10,6 +10,7 @@ import org.example.model.valueobject.Money;
 import org.example.model.valueobject.ProductFilter;
 import org.example.model.valueobject.Rating;
 import org.example.service.CategoryService;
+import org.example.service.ProductSearchService;
 import org.example.service.ProductService;
 import org.example.service.ReviewService;
 import org.example.service.request.ReviewRequest;
@@ -34,6 +35,7 @@ public class CatalogMenu {
   private static final int SORT_CHOICE_HIGHEST_RATED = 5;
 
   private final ProductService productService;
+  private final ProductSearchService productSearchService;
   private final CategoryService categoryService;
   private final ReviewService reviewService;
   private final ConsoleIO io;
@@ -44,6 +46,7 @@ public class CatalogMenu {
    * Creates the catalog menu.
    *
    * @param productService product service
+   * @param productSearchService product search service
    * @param categoryService category service
    * @param reviewService review service
    * @param io console IO
@@ -52,12 +55,14 @@ public class CatalogMenu {
    */
   public CatalogMenu(
       ProductService productService,
+      ProductSearchService productSearchService,
       CategoryService categoryService,
       ReviewService reviewService,
       ConsoleIO io,
       SessionContext sessionContext,
       ConsoleFormatter formatter) {
     this.productService = productService;
+    this.productSearchService = productSearchService;
     this.categoryService = categoryService;
     this.reviewService = reviewService;
     this.io = io;
@@ -132,7 +137,7 @@ public class CatalogMenu {
   public void search() {
     try {
       String keyword = io.readLine(CliMessages.PROMPT_KEYWORD);
-      printProducts(productService.searchProducts(
+      printProducts(productSearchService.searchProducts(
           keyword,
           ProductFilter.none(),
           SortOption.NEWEST));
@@ -181,7 +186,7 @@ public class CatalogMenu {
         case SORT_CHOICE_HIGHEST_RATED -> SortOption.HIGHEST_RATED;
         default -> SortOption.NEWEST;
       };
-      printProducts(productService.searchProducts("", builder.build(), sortOption));
+      printProducts(productSearchService.searchProducts("", builder.build(), sortOption));
     } catch (DomainException | NumberFormatException exception) {
       io.printError(exception.getMessage());
     }
@@ -202,7 +207,7 @@ public class CatalogMenu {
             String.format(CliMessages.ID_NAME_FORMAT, category.getId(), category.getName()));
       }
       String categoryId = io.readLine(CliMessages.PROMPT_CATEGORY_ID);
-      printProducts(productService.getActiveProductsByCategory(categoryId));
+      printProducts(productSearchService.getActiveProductsByCategory(categoryId));
     } catch (DomainException exception) {
       io.printError(exception.getMessage());
     }

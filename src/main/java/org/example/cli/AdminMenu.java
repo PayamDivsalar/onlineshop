@@ -105,7 +105,7 @@ public class AdminMenu {
   public void showInventory() {
     try {
       User admin = sessionContext.requireUser();
-      List<Product> products = inventoryService.getInventoryOverview(admin);
+      List<Product> products = productService.listAllProducts(admin);
       if (products.isEmpty()) {
         io.printLine(CliMessages.EMPTY_LIST);
         return;

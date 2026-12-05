@@ -2,9 +2,8 @@ package org.example.service;
 
 import static org.example.service.Guards.requireUser;
 
-import java.util.HashMap;
-import java.util.Map;
 import org.example.model.Cart;
+import org.example.repository.CartRepository;
 import org.example.model.Product;
 import org.example.model.User;
 import org.example.model.exception.ValidationException;
@@ -14,19 +13,21 @@ import org.example.model.exception.ValidationException;
  */
 public class CartService {
 
-  private final Map<String, Cart> cartsByUserId = new HashMap<>();
-  private final ProductService productService;
+  private final CartRepository cartRepository;
+  private final ProductLookup productLookup;
 
   /**
    * Creates a cart service.
    *
-   * @param productService product service
+   * @param cartRepository cart store
+   * @param productLookup product lookup
    */
-  public CartService(ProductService productService) {
-    if (productService == null) {
-      throw new ValidationException("ProductService must not be null");
+  public CartService(CartRepository cartRepository, ProductLookup productLookup) {
+    if (cartRepository == null || productLookup == null) {
+      throw new ValidationException("CartService dependencies must not be null");
     }
-    this.productService = productService;
+    this.cartRepository = cartRepository;
+    this.productLookup = productLookup;
   }
 
   /**
@@ -37,7 +38,11 @@ public class CartService {
    */
   public Cart getCart(User user) {
     requireUser(user);
-    return cartsByUserId.computeIfAbsent(user.getId(), ignored -> new Cart(user));
+    return cartRepository.findByUserId(user.getId()).orElseGet(() -> {
+      Cart cart = new Cart(user);
+      cartRepository.save(cart);
+      return cart;
+    });
   }
 
   /**
@@ -49,7 +54,7 @@ public class CartService {
    */
   public void addToCart(User user, String productId, int quantity) {
     Cart cart = getCart(user);
-    Product product = productService.getProductDetails(productId);
+    Product product = productLookup.getProductDetails(productId);
     cart.addProduct(product, quantity);
   }
 

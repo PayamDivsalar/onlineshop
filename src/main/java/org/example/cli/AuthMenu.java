@@ -4,6 +4,7 @@ import org.example.model.PasswordResetToken;
 import org.example.model.UserSession;
 import org.example.model.exception.DomainException;
 import org.example.service.AuthService;
+import org.example.service.PasswordRecoveryService;
 import org.example.service.UserService;
 
 /**
@@ -18,6 +19,7 @@ public class AuthMenu {
 
   private final AuthService authService;
   private final UserService userService;
+  private final PasswordRecoveryService passwordRecoveryService;
   private final ConsoleIO io;
   private final SessionContext sessionContext;
 
@@ -26,16 +28,19 @@ public class AuthMenu {
    *
    * @param authService auth service
    * @param userService user service
+   * @param passwordRecoveryService password recovery service
    * @param io console IO
    * @param sessionContext session context
    */
   public AuthMenu(
       AuthService authService,
       UserService userService,
+      PasswordRecoveryService passwordRecoveryService,
       ConsoleIO io,
       SessionContext sessionContext) {
     this.authService = authService;
     this.userService = userService;
+    this.passwordRecoveryService = passwordRecoveryService;
     this.io = io;
     this.sessionContext = sessionContext;
   }
@@ -110,11 +115,11 @@ public class AuthMenu {
   public void recoverPassword() {
     try {
       String identifier = io.readLine(CliMessages.PROMPT_IDENTIFIER);
-      PasswordResetToken token = authService.requestPasswordReset(identifier);
+      PasswordResetToken token = passwordRecoveryService.requestPasswordReset(identifier);
       io.printLine(CliMessages.RESET_TOKEN_ISSUED + token.getToken());
       String tokenValue = io.readLine(CliMessages.PROMPT_TOKEN);
       String newPassword = io.readLine(CliMessages.PROMPT_NEW_PASSWORD);
-      authService.resetPassword(tokenValue, newPassword);
+      passwordRecoveryService.resetPassword(tokenValue, newPassword);
       io.printLine(CliMessages.PASSWORD_RESET_SUCCESS);
     } catch (DomainException exception) {
       io.printError(exception.getMessage());

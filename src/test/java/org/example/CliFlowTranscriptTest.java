@@ -136,6 +136,7 @@ class CliFlowTranscriptTest {
       AuthMenu authMenu = new AuthMenu(
           context.getAuthService(),
           context.getUserService(),
+          context.getPasswordRecoveryService(),
           io,
           sessionContext);
       ProfileMenu profileMenu = new ProfileMenu(

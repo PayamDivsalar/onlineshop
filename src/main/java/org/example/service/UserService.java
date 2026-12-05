@@ -2,33 +2,34 @@ package org.example.service;
 
 import static org.example.service.Guards.requireUser;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Optional;
 import org.example.model.User;
 import org.example.model.exception.DuplicateEntityException;
 import org.example.model.exception.ValidationException;
 import org.example.model.valueobject.Email;
 import org.example.model.valueobject.PhoneNumber;
+import org.example.repository.UserRepository;
 import org.example.service.request.ProfileUpdateRequest;
 
 /**
- * Manages in-memory user registration and profile updates.
+ * Manages user registration and profile updates.
  */
-public class UserService {
+public class UserService implements UserLookup {
 
-  private final Map<String, User> usersById = new HashMap<>();
+  private final UserRepository userRepository;
   private final PasswordHasher passwordHasher;
 
   /**
-   * Creates a user service with the given password hasher.
+   * Creates a user service.
    *
+   * @param userRepository user store
    * @param passwordHasher password hasher
    */
-  public UserService(PasswordHasher passwordHasher) {
-    if (passwordHasher == null) {
-      throw new ValidationException("PasswordHasher must not be null");
+  public UserService(UserRepository userRepository, PasswordHasher passwordHasher) {
+    if (userRepository == null || passwordHasher == null) {
+      throw new ValidationException("UserService dependencies must not be null");
     }
+    this.userRepository = userRepository;
     this.passwordHasher = passwordHasher;
   }
 
@@ -49,7 +50,7 @@ public class UserService {
     }
     assertUniqueContacts(emailValue, phoneValue, null);
     User user = User.registerCustomer(emailValue, phoneValue, passwordHasher.hash(rawPassword));
-    usersById.put(user.getId(), user);
+    userRepository.add(user);
     return user;
   }
 
@@ -65,7 +66,7 @@ public class UserService {
     Email emailValue = Email.of(email);
     assertUniqueContacts(emailValue, null, null);
     User admin = User.createAdmin(emailValue, passwordHasher.hash(rawPassword));
-    usersById.put(admin.getId(), admin);
+    userRepository.add(admin);
     return admin;
   }
 
@@ -106,27 +107,25 @@ public class UserService {
    * @param identifier email or phone
    * @return optional user
    */
+  @Override
   public Optional<User> findByIdentifier(String identifier) {
     if (identifier == null || identifier.isBlank()) {
       return Optional.empty();
     }
-    return usersById.values().stream()
-        .filter(user -> user.hasIdentifier(identifier.trim()))
-        .findFirst();
+    return userRepository.findByIdentifier(identifier.trim());
   }
 
   private void assertUniqueContacts(Email email, PhoneNumber phone, String ignoredUserId) {
-    for (User existing : usersById.values()) {
-      if (ignoredUserId != null && existing.getId().equals(ignoredUserId)) {
-        continue;
-      }
-      if (email != null && existing.getEmail().filter(email::equals).isPresent()) {
-        throw new DuplicateEntityException("Email already registered: " + email.getValue());
-      }
-      if (phone != null && existing.getPhone().filter(phone::equals).isPresent()) {
-        throw new DuplicateEntityException("Phone already registered: " + phone.getValue());
-      }
+    if (email != null && isTakenByAnotherUser(userRepository.findByEmail(email), ignoredUserId)) {
+      throw new DuplicateEntityException("Email already registered: " + email.getValue());
     }
+    if (phone != null && isTakenByAnotherUser(userRepository.findByPhone(phone), ignoredUserId)) {
+      throw new DuplicateEntityException("Phone already registered: " + phone.getValue());
+    }
+  }
+
+  private static boolean isTakenByAnotherUser(Optional<User> owner, String ignoredUserId) {
+    return owner.filter(user -> !user.getId().equals(ignoredUserId)).isPresent();
   }
 
   private static Email parseOptionalEmail(String email) {

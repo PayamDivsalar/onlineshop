@@ -1,5 +1,9 @@
 package org.example;
 
+import org.example.repository.PasswordResetTokenRepository;
+import org.example.repository.UserRepository;
+import org.example.repository.memory.InMemoryPasswordResetTokenRepository;
+import org.example.repository.memory.InMemoryUserRepository;
 import org.example.service.AddressService;
 import org.example.service.AuthService;
 import org.example.service.CartService;
@@ -7,6 +11,7 @@ import org.example.service.CategoryService;
 import org.example.service.InventoryService;
 import org.example.service.OrderService;
 import org.example.service.PasswordHasher;
+import org.example.service.PasswordRecoveryService;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ReviewService;
@@ -16,12 +21,14 @@ import org.example.service.gateway.PaymentGateway;
 import org.example.service.gateway.SimulatedPaymentGateway;
 
 /**
- * Application wiring root using constructor injection.
+ * Composition root: the only place that chooses concrete implementations and wires them with
+ * constructor injection.
  */
 public class AppContext {
 
   private final UserService userService;
   private final AuthService authService;
+  private final PasswordRecoveryService passwordRecoveryService;
   private final AddressService addressService;
   private final CategoryService categoryService;
   private final ProductService productService;
@@ -31,27 +38,28 @@ public class AppContext {
   private final InventoryService inventoryService;
   private final ReviewService reviewService;
 
-  private AppContext(
-      UserService userService,
-      AuthService authService,
-      AddressService addressService,
-      CategoryService categoryService,
-      ProductService productService,
-      CartService cartService,
-      OrderService orderService,
-      PaymentService paymentService,
-      InventoryService inventoryService,
-      ReviewService reviewService) {
-    this.userService = userService;
-    this.authService = authService;
-    this.addressService = addressService;
-    this.categoryService = categoryService;
-    this.productService = productService;
-    this.cartService = cartService;
-    this.orderService = orderService;
-    this.paymentService = paymentService;
-    this.inventoryService = inventoryService;
-    this.reviewService = reviewService;
+  private AppContext() {
+    PasswordHasher passwordHasher = new Sha256PasswordHasher();
+    UserRepository userRepository = new InMemoryUserRepository();
+    PasswordResetTokenRepository tokenRepository = new InMemoryPasswordResetTokenRepository();
+
+    userService = new UserService(userRepository, passwordHasher);
+    authService = new AuthService(userService, passwordHasher);
+    passwordRecoveryService =
+        new PasswordRecoveryService(userService, passwordHasher, tokenRepository);
+    addressService = new AddressService();
+    categoryService = new CategoryService();
+    productService = new ProductService(categoryService);
+    cartService = new CartService(productService);
+    orderService = new OrderService(cartService);
+    inventoryService = new InventoryService(productService);
+    PaymentGateway gateway = new SimulatedPaymentGateway();
+    paymentService = new PaymentService(
+        orderService,
+        gateway,
+        inventoryService,
+        cartService);
+    reviewService = new ReviewService(productService, orderService);
   }
 
   /**
@@ -60,33 +68,7 @@ public class AppContext {
    * @return application context
    */
   public static AppContext create() {
-    PasswordHasher passwordHasher = new Sha256PasswordHasher();
-    UserService userService = new UserService(passwordHasher);
-    AuthService authService = new AuthService(userService, passwordHasher);
-    AddressService addressService = new AddressService();
-    CategoryService categoryService = new CategoryService();
-    ProductService productService = new ProductService(categoryService);
-    CartService cartService = new CartService(productService);
-    OrderService orderService = new OrderService(cartService);
-    InventoryService inventoryService = new InventoryService(productService);
-    PaymentGateway gateway = new SimulatedPaymentGateway();
-    PaymentService paymentService = new PaymentService(
-        orderService,
-        gateway,
-        inventoryService,
-        cartService);
-    ReviewService reviewService = new ReviewService(productService, orderService);
-    return new AppContext(
-        userService,
-        authService,
-        addressService,
-        categoryService,
-        productService,
-        cartService,
-        orderService,
-        paymentService,
-        inventoryService,
-        reviewService);
+    return new AppContext();
   }
 
   /**
@@ -105,6 +87,15 @@ public class AppContext {
    */
   public AuthService getAuthService() {
     return authService;
+  }
+
+  /**
+   * Returns the password recovery service.
+   *
+   * @return password recovery service
+   */
+  public PasswordRecoveryService getPasswordRecoveryService() {
+    return passwordRecoveryService;
   }
 
   /**

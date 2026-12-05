@@ -10,6 +10,7 @@ import org.example.service.PasswordHasher;
 import org.example.service.PaymentService;
 import org.example.service.ProductService;
 import org.example.service.ReviewService;
+import org.example.service.Sha256PasswordHasher;
 import org.example.service.UserService;
 import org.example.service.gateway.PaymentGateway;
 import org.example.service.gateway.SimulatedPaymentGateway;
@@ -59,7 +60,7 @@ public class AppContext {
    * @return application context
    */
   public static AppContext create() {
-    PasswordHasher passwordHasher = new PasswordHasher();
+    PasswordHasher passwordHasher = new Sha256PasswordHasher();
     UserService userService = new UserService(passwordHasher);
     AuthService authService = new AuthService(userService, passwordHasher);
     AddressService addressService = new AddressService();

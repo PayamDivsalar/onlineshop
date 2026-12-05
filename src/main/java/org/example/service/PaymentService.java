@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireUser;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -129,11 +131,5 @@ public class PaymentService {
     return paymentsById.values().stream()
         .filter(payment -> payment.getOrder().getId().equals(order.getId()))
         .toList();
-  }
-
-  private static void requireUser(User user) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
-    }
   }
 }

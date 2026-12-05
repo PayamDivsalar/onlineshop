@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireUser;
+
 import java.util.HashMap;
 import java.util.Map;
 import org.example.model.Cart;
@@ -79,11 +81,5 @@ public class CartService {
    */
   public void clearCart(User user) {
     getCart(user).clear();
-  }
-
-  private static void requireUser(User user) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
-    }
   }
 }

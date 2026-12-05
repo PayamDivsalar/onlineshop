@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireAdmin;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -210,12 +212,5 @@ public class ProductService {
       case MOST_POPULAR -> Comparator.comparingInt(Product::getSalesCount).reversed();
       case HIGHEST_RATED -> Comparator.comparingDouble(Product::getAverageRating).reversed();
     };
-  }
-
-  private static void requireAdmin(User admin) {
-    if (admin == null) {
-      throw new ValidationException("Admin user must not be null");
-    }
-    admin.assertAdmin();
   }
 }

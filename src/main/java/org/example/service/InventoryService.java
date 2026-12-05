@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireAdmin;
+
 import java.util.ArrayList;
 import java.util.List;
 import org.example.model.InventoryLog;
@@ -87,12 +89,5 @@ public class InventoryService {
     return inventoryLogs.stream()
         .filter(log -> log.getProduct().getId().equals(productId))
         .toList();
-  }
-
-  private static void requireAdmin(User admin) {
-    if (admin == null) {
-      throw new ValidationException("Admin user must not be null");
-    }
-    admin.assertAdmin();
   }
 }

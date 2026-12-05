@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireUser;
+
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -44,9 +46,7 @@ public class ReviewService {
    * @param request review request
    */
   public void addReview(User user, String productId, ReviewRequest request) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
-    }
+    requireUser(user);
     if (request == null) {
       throw new ValidationException("Review request must not be null");
     }

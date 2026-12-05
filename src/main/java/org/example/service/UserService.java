@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireUser;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -148,12 +150,6 @@ public class UserService {
     if (rawPassword.length() < User.MIN_PASSWORD_LENGTH) {
       throw new ValidationException(
           "Password must be at least " + User.MIN_PASSWORD_LENGTH + " characters");
-    }
-  }
-
-  private static void requireUser(User user) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
     }
   }
 }

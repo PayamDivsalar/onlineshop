@@ -1,5 +1,8 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireAdmin;
+import static org.example.service.Guards.requireUser;
+
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -156,16 +159,5 @@ public class OrderService {
       throw new EntityNotFoundException("Order not found: " + orderId);
     }
     return order;
-  }
-
-  private static void requireUser(User user) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
-    }
-  }
-
-  private static void requireAdmin(User admin) {
-    requireUser(admin);
-    admin.assertAdmin();
   }
 }

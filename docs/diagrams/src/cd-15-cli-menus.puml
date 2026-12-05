@@ -5,6 +5,7 @@ title CD-15: CLI menus and the services they call (org.example.cli)
 class AuthMenu <<cli>> {
   - authService : AuthService
   - userService : UserService
+  - passwordRecoveryService : PasswordRecoveryService
   - io : ConsoleIO
   - sessionContext : SessionContext
   --
@@ -33,6 +34,7 @@ class ProfileMenu <<cli>> {
 
 class CatalogMenu <<cli>> {
   - productService : ProductService
+  - productSearchService : ProductSearchService
   - categoryService : CategoryService
   - reviewService : ReviewService
   - io : ConsoleIO
@@ -96,6 +98,8 @@ class AdminMenu <<cli>> {
 
 class UserService <<service>>
 class AuthService <<service>>
+class PasswordRecoveryService <<service>>
+class ProductSearchService <<service>>
 class AddressService <<service>>
 class CategoryService <<service>>
 class ProductService <<service>>
@@ -107,9 +111,11 @@ class ReviewService <<service>>
 
 AuthMenu --> AuthService
 AuthMenu --> UserService
+AuthMenu --> PasswordRecoveryService
 ProfileMenu --> UserService
 ProfileMenu --> AddressService
 CatalogMenu --> ProductService
+CatalogMenu --> ProductSearchService
 CatalogMenu --> CategoryService
 CatalogMenu --> ReviewService
 CartMenu --> CartService

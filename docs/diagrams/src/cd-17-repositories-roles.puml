@@ -1,0 +1,146 @@
+@startuml cd-17-repositories-roles
+!include _style.iuml
+title CD-17: Repository layer, role interfaces and SOLID helpers (post-refactor)
+
+package "org.example.repository" <<repository>> {
+  interface UserRepository {
+    + add(user : User) : void
+    + findByIdentifier(identifier : String) : Optional<User>
+    + findByEmail(email : Email) : Optional<User>
+    + findByPhone(phone : PhoneNumber) : Optional<User>
+  }
+  interface PasswordResetTokenRepository {
+    + add(token : PasswordResetToken) : void
+    + findByValue(tokenValue : String) : Optional<PasswordResetToken>
+  }
+  interface CategoryRepository {
+    + add(category : Category) : void
+    + findById(categoryId : String) : Optional<Category>
+    + findAll() : List<Category>
+  }
+  interface ProductRepository {
+    + add(product : Product) : void
+    + findById(productId : String) : Optional<Product>
+    + findAll() : List<Product>
+  }
+  interface CartRepository {
+    + findByUserId(userId : String) : Optional<Cart>
+    + save(cart : Cart) : void
+  }
+  interface OrderRepository {
+    + add(order : Order) : void
+    + findById(orderId : String) : Optional<Order>
+    + findAll() : List<Order>
+  }
+  interface PaymentRepository {
+    + add(payment : Payment) : void
+    + findByOrderId(orderId : String) : List<Payment>
+  }
+  interface ReviewRepository {
+    + add(review : Review) : void
+    + findByProductId(productId : String) : List<Review>
+    + existsByAuthorAndProduct(authorId, productId) : boolean
+  }
+  interface InventoryLogRepository {
+    + add(log : InventoryLog) : void
+    + findByProductId(productId : String) : List<InventoryLog>
+  }
+}
+
+package "org.example.repository.memory" <<repository>> {
+  class InMemoryUserRepository {
+    + add(user : User) : void
+    + findByIdentifier(identifier : String) : Optional<User>
+    + findByEmail(email : Email) : Optional<User>
+    + findByPhone(phone : PhoneNumber) : Optional<User>
+  }
+  class InMemoryPasswordResetTokenRepository {
+    + add(token : PasswordResetToken) : void
+    + findByValue(tokenValue : String) : Optional<PasswordResetToken>
+  }
+  class InMemoryCategoryRepository {
+    + add(category : Category) : void
+    + findById(categoryId : String) : Optional<Category>
+    + findAll() : List<Category>
+  }
+  class InMemoryProductRepository {
+    + add(product : Product) : void
+    + findById(productId : String) : Optional<Product>
+    + findAll() : List<Product>
+  }
+  class InMemoryCartRepository {
+    + findByUserId(userId : String) : Optional<Cart>
+    + save(cart : Cart) : void
+  }
+  class InMemoryOrderRepository {
+    + add(order : Order) : void
+    + findById(orderId : String) : Optional<Order>
+    + findAll() : List<Order>
+  }
+  class InMemoryPaymentRepository {
+    + add(payment : Payment) : void
+    + findByOrderId(orderId : String) : List<Payment>
+  }
+  class InMemoryReviewRepository {
+    + add(review : Review) : void
+    + findByProductId(productId : String) : List<Review>
+    + existsByAuthorAndProduct(authorId, productId) : boolean
+  }
+  class InMemoryInventoryLogRepository {
+    + add(log : InventoryLog) : void
+    + findByProductId(productId : String) : List<InventoryLog>
+  }
+}
+
+interface UserLookup <<service>> {
+  + findByIdentifier(identifier : String) : Optional<User>
+}
+
+interface PaymentGateway <<service>> {
+  + charge(amount : Money, card : CardDetails) : GatewayResult
+}
+
+class SimulatedPaymentGateway <<service>> {
+  + charge(amount : Money, card : CardDetails) : GatewayResult
+}
+interface CategoryLookup <<service>> {
+  + getCategoryById(categoryId : String) : Category
+}
+interface ProductLookup <<service>> {
+  + findProductById(productId : String) : Product
+  + getProductDetails(productId : String) : Product
+}
+interface OrderLookup <<service>> {
+  + getOrderDetails(user : User, orderId : String) : Order
+  + findOrderById(orderId : String) : Order
+  + hasPurchased(user : User, productId : String) : boolean
+}
+
+class PasswordRecoveryService <<service>> {
+  + requestPasswordReset(identifier : String) : PasswordResetToken
+  + resetPassword(tokenValue : String, newRawPassword : String) : void
+}
+class ProductSearchService <<service>> {
+  {static} + MAX_SEARCH_QUERY_LENGTH : int
+  + searchProducts(keyword, filter, sortOption) : List<Product>
+  + getActiveProductsByCategory(categoryId : String) : List<Product>
+}
+class PaymentProcessor <<service>> { + confirmPayment(payment, result) : void }
+class Guards <<service>> { {static} + requireUser(user) : void; {static} + requireAdmin(admin) : void }
+
+InMemoryUserRepository .up.|> UserRepository
+InMemoryPasswordResetTokenRepository .up.|> PasswordResetTokenRepository
+InMemoryCategoryRepository .up.|> CategoryRepository
+InMemoryProductRepository .up.|> ProductRepository
+InMemoryCartRepository .up.|> CartRepository
+InMemoryOrderRepository .up.|> OrderRepository
+InMemoryPaymentRepository .up.|> PaymentRepository
+InMemoryReviewRepository .up.|> ReviewRepository
+InMemoryInventoryLogRepository .up.|> InventoryLogRepository
+
+UserService .up.|> UserLookup
+CategoryService .up.|> CategoryLookup
+ProductService .up.|> ProductLookup
+OrderService .up.|> OrderLookup
+
+@enduml

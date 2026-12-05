@@ -29,7 +29,7 @@ Choice:
 5. Browse categories
 6. Add review
 0. Back
-Choice: Search keyword: 8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | 129.99 | stock=25 | rating=0.0
+Choice: Search keyword: b5f5654c-0995-498e-bb25-0266eb7a400b | Wireless Headphones | 129.99 | stock=25 | rating=0.0
 
 === Catalog ===
 1. List products
@@ -40,10 +40,10 @@ Choice: Search keyword: 8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphon
 6. Add review
 0. Back
 Choice: Category id (blank=any): Min price (blank=any): Max price (blank=any): Brand (blank=any): Min rating (blank=any): In stock only? (y/n): 1.CHEAPEST 2.MOST_EXPENSIVE 3.NEWEST 4.MOST_POPULAR 5.HIGHEST_RATED
-Sort: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | 34.50 | stock=40 | rating=0.0
-2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | 39.90 | stock=50 | rating=0.0
-d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | 24.00 | stock=30 | rating=0.0
-8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | 129.99 | stock=25 | rating=0.0
+Sort: 18ea9683-4732-4405-a506-a6c461f351e8 | Desk Lamp | 24.00 | stock=30 | rating=0.0
+db7e5fad-ad49-4d6f-b21f-bb9e03e76bc2 | USB-C Charger | 39.90 | stock=50 | rating=0.0
+b8752290-83db-4e58-8e4b-f0ea34917240 | Clean Code | 34.50 | stock=40 | rating=0.0
+b5f5654c-0995-498e-bb25-0266eb7a400b | Wireless Headphones | 129.99 | stock=25 | rating=0.0
 
 === Catalog ===
 1. List products
@@ -148,10 +148,10 @@ Choice:
 5. Deactivate product
 6. Manage orders
 0. Back
-Choice: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | stock=39 | active=true
-d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | stock=30 | active=true
-2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | stock=50 | active=true
-8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | stock=25 | active=true
+Choice: b8752290-83db-4e58-8e4b-f0ea34917240 | Clean Code | stock=40 | active=true
+18ea9683-4732-4405-a506-a6c461f351e8 | Desk Lamp | stock=29 | active=true
+db7e5fad-ad49-4d6f-b21f-bb9e03e76bc2 | USB-C Charger | stock=50 | active=true
+b5f5654c-0995-498e-bb25-0266eb7a400b | Wireless Headphones | stock=25 | active=true
 
 === Admin Menu ===
 1. Inventory overview
@@ -162,8 +162,8 @@ d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | stock=30 | active=true
 6. Manage orders
 0. Back
 Choice: Product id: Stock change (+/-): Stock adjusted.
-2026-11-06T14:54:11.552927500 | 40 -> 39 | ORDER_PAID
-2026-11-06T14:54:11.559917600 | 39 -> 40 | MANUAL_ADJUSTMENT
+2026-12-06T00:01:09.765263100 | 30 -> 29 | ORDER_PAID
+2026-12-06T00:01:09.772677700 | 29 -> 30 | MANUAL_ADJUSTMENT
 
 === Admin Menu ===
 1. Inventory overview
@@ -177,7 +177,7 @@ Choice: 1. All orders
 2. Pending payment
 3. Paid
 4. Order details
-Choice: 3cdfff13-4e24-4a97-8d8d-52f90a4e51d5 | PAID | 34.50
+Choice: 60c2048b-804b-40b4-9d61-fa6846b58ac5 | PAID | 24.00
 
 === Admin Menu ===
 1. Inventory overview
@@ -197,10 +197,10 @@ Choice: Product id: Product deactivated.
 5. Deactivate product
 6. Manage orders
 0. Back
-Choice: 3a02ab10-807c-4357-ab9e-49101f676ee0 | Clean Code | stock=40 | active=false
-d61f9707-138c-4abd-98e7-69682ebfea81 | Desk Lamp | stock=30 | active=true
-2d4bc3b3-4064-46e1-bd69-cecbc719bd2d | USB-C Charger | stock=50 | active=true
-8f8bc926-21a0-4b9e-8166-2c833560d3ea | Wireless Headphones | stock=25 | active=true
+Choice: b8752290-83db-4e58-8e4b-f0ea34917240 | Clean Code | stock=40 | active=true
+18ea9683-4732-4405-a506-a6c461f351e8 | Desk Lamp | stock=30 | active=false
+db7e5fad-ad49-4d6f-b21f-bb9e03e76bc2 | USB-C Charger | stock=50 | active=true
+b5f5654c-0995-498e-bb25-0266eb7a400b | Wireless Headphones | stock=25 | active=true
 
 === Admin Menu ===
 1. Inventory overview

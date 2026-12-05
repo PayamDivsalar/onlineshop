@@ -1,5 +1,7 @@
 package org.example.service;
 
+import static org.example.service.Guards.requireUser;
+
 import java.util.List;
 import org.example.model.Address;
 import org.example.model.User;
@@ -102,11 +104,5 @@ public class AddressService {
     }
     return user.findAddress(addressId).orElseThrow(
         () -> new EntityNotFoundException("Address not found: " + addressId));
-  }
-
-  private static void requireUser(User user) {
-    if (user == null) {
-      throw new ValidationException("User must not be null");
-    }
   }
 }

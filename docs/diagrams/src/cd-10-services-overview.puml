@@ -1,53 +1,66 @@
 ﻿@startuml cd-10-services-overview
 !include _style.iuml
-title CD-10: Service layer - dependencies (constructor injection) and in-memory stores
+title CD-10: Service layer constructor dependencies (SOLID refactor)
 
-class UserService <<service>> {
-  - usersById : Map<String, User>
-}
-class AuthService <<service>> {
-  - resetTokensByValue : Map<String, PasswordResetToken>
-}
-class PasswordHasher <<service>>
-class AddressService <<service>>
-class CategoryService <<service>> {
-  - categoriesById : Map<String, Category>
-}
-class ProductService <<service>> {
-  - productsById : Map<String, Product>
-}
-class CartService <<service>> {
-  - cartsByUserId : Map<String, Cart>
-}
-class OrderService <<service>> {
-  - ordersById : Map<String, Order>
-}
-class InventoryService <<service>> {
-  - inventoryLogs : List<InventoryLog>
-}
-class PaymentService <<service>> {
-  - paymentsById : Map<String, Payment>
-}
-class ReviewService <<service>> {
-  - reviewsById : Map<String, Review>
-}
+class UserService <<service>>
+class AuthService <<service>>
+class PasswordRecoveryService <<service>>
+interface PasswordHasher <<service>>
+class Sha256PasswordHasher <<service>>
+class CategoryService <<service>>
+class ProductService <<service>>
+class ProductSearchService <<service>>
+class CartService <<service>>
+class OrderService <<service>>
+class InventoryService <<service>>
+class PaymentService <<service>>
+class PaymentProcessor <<service>>
+class ReviewService <<service>>
 interface PaymentGateway <<service>>
 class SimulatedPaymentGateway <<service>>
 
+interface UserRepository
+interface UserLookup
+interface PasswordResetTokenRepository
+interface CategoryRepository
+interface CategoryLookup
+interface ProductRepository
+interface ProductLookup
+interface CartRepository
+interface OrderRepository
+interface OrderLookup
+interface PaymentRepository
+interface InventoryLogRepository
+interface ReviewRepository
+
 UserService --> PasswordHasher
-AuthService --> UserService
+UserService --> UserRepository
+AuthService --> UserLookup
 AuthService --> PasswordHasher
-ProductService --> CategoryService
-CartService --> ProductService
+PasswordRecoveryService --> UserLookup
+PasswordRecoveryService --> PasswordHasher
+PasswordRecoveryService --> PasswordResetTokenRepository
+CategoryService --> CategoryRepository
+ProductService --> ProductRepository
+ProductService --> CategoryLookup
+ProductSearchService --> ProductRepository
+ProductSearchService --> CategoryLookup
+CartService --> CartRepository
+CartService --> ProductLookup
+OrderService --> OrderRepository
 OrderService --> CartService
-InventoryService --> ProductService
-PaymentService --> OrderService
-PaymentService --> InventoryService
-PaymentService --> CartService
+InventoryService --> InventoryLogRepository
+InventoryService --> ProductLookup
+PaymentService --> PaymentRepository
+PaymentService --> OrderLookup
 PaymentService --> PaymentGateway
-ReviewService --> ProductService
-ReviewService --> OrderService
+PaymentService --> PaymentProcessor
+PaymentProcessor --> InventoryService
+PaymentProcessor --> CartService
+ReviewService --> ReviewRepository
+ReviewService --> ProductLookup
+ReviewService --> OrderLookup
+Sha256PasswordHasher ..|> PasswordHasher
 SimulatedPaymentGateway .up.|> PaymentGateway
 
 @enduml
-

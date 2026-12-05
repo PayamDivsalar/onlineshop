@@ -22,9 +22,11 @@ class AppContext <<boot>> {
   {static} + create() : AppContext
   + getUserService() : UserService
   + getAuthService() : AuthService
+  + getPasswordRecoveryService() : PasswordRecoveryService
   + getAddressService() : AddressService
   + getCategoryService() : CategoryService
   + getProductService() : ProductService
+  + getProductSearchService() : ProductSearchService
   + getCartService() : CartService
   + getOrderService() : OrderService
   + getPaymentService() : PaymentService
@@ -49,7 +51,11 @@ class OrderService <<service>>
 class PaymentService <<service>>
 class InventoryService <<service>>
 class ReviewService <<service>>
-class PasswordHasher <<service>>
+interface PasswordHasher <<service>>
+class Sha256PasswordHasher <<service>>
+class PasswordRecoveryService <<service>>
+class ProductSearchService <<service>>
+class PaymentProcessor <<service>>
 class SimulatedPaymentGateway <<service>>
 class MainMenu <<cli>>
 class "Auth/Profile/Catalog/Cart/Order/AdminMenu" as Menus <<cli>>

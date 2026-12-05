@@ -1,18 +1,29 @@
 package org.example.service;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import org.example.model.Category;
 import org.example.model.exception.EntityNotFoundException;
 import org.example.model.exception.ValidationException;
+import org.example.repository.CategoryRepository;
 
 /**
- * Manages in-memory product categories.
+ * Manages product categories.
  */
-public class CategoryService {
+public class CategoryService implements CategoryLookup {
 
-  private final Map<String, Category> categoriesById = new HashMap<>();
+  private final CategoryRepository categoryRepository;
+
+  /**
+   * Creates a category service.
+   *
+   * @param categoryRepository category store
+   */
+  public CategoryService(CategoryRepository categoryRepository) {
+    if (categoryRepository == null) {
+      throw new ValidationException("CategoryRepository must not be null");
+    }
+    this.categoryRepository = categoryRepository;
+  }
 
   /**
    * Creates and stores a category.
@@ -22,7 +33,7 @@ public class CategoryService {
    */
   public Category createCategory(String name) {
     Category category = new Category(name);
-    categoriesById.put(category.getId(), category);
+    categoryRepository.add(category);
     return category;
   }
 
@@ -32,7 +43,7 @@ public class CategoryService {
    * @return active categories
    */
   public List<Category> getActiveCategories() {
-    return categoriesById.values().stream().filter(Category::isActive).toList();
+    return categoryRepository.findAll().stream().filter(Category::isActive).toList();
   }
 
   /**
@@ -41,14 +52,12 @@ public class CategoryService {
    * @param categoryId category identifier
    * @return category
    */
+  @Override
   public Category getCategoryById(String categoryId) {
     if (categoryId == null || categoryId.isBlank()) {
       throw new ValidationException("Category id must not be blank");
     }
-    Category category = categoriesById.get(categoryId);
-    if (category == null) {
-      throw new EntityNotFoundException("Category not found: " + categoryId);
-    }
-    return category;
+    return categoryRepository.findById(categoryId)
+        .orElseThrow(() -> new EntityNotFoundException("Category not found: " + categoryId));
   }
 }

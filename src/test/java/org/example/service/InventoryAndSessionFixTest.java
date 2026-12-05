@@ -37,7 +37,7 @@ class InventoryAndSessionFixTest {
   void inventoryOverviewIncludesInactiveProducts() {
     Product product = context.getProductService().listActiveProducts().get(0);
     context.getProductService().deactivateProduct(admin, product.getId());
-    List<Product> overview = context.getInventoryService().getInventoryOverview(admin);
+    List<Product> overview = context.getProductService().listAllProducts(admin);
     assertTrue(overview.stream().anyMatch(item -> item.getId().equals(product.getId())));
     assertTrue(overview.stream().anyMatch(item -> !item.isActive()));
   }
@@ -96,7 +96,7 @@ class InventoryAndSessionFixTest {
     context.getProductService().deactivateProduct(admin, created.getId());
     assertFalse(created.isActive());
     assertTrue(order.getItems().get(0).getProductName().equals("Temp Cam"));
-    assertTrue(context.getInventoryService().getInventoryOverview(admin).stream()
+    assertTrue(context.getProductService().listAllProducts(admin).stream()
         .anyMatch(product -> product.getId().equals(created.getId())));
   }
 }

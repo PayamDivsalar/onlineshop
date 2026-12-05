@@ -2,11 +2,14 @@
 !include _style.iuml
 title CD-11: Services - UserService, AuthService, PasswordHasher, AddressService (org.example.service)
 
+interface UserRepository <<repository>>
+interface UserLookup <<service>> { + findByIdentifier(identifier : String) : Optional<User> }
+
 class UserService <<service>> {
-  - usersById : Map<String, User>
+  - userRepository : UserRepository
   - passwordHasher : PasswordHasher
   --
-  + UserService(passwordHasher : PasswordHasher)
+  + UserService(userRepository : UserRepository, passwordHasher : PasswordHasher)
   + registerCustomer(email : String, phone : String, rawPassword : String) : User
   + registerAdmin(email : String, rawPassword : String) : User
   + getProfile(user : User) : User
@@ -15,23 +18,36 @@ class UserService <<service>> {
 }
 
 class AuthService <<service>> {
-  - userService : UserService
+  - userLookup : UserLookup
   - passwordHasher : PasswordHasher
-  - resetTokensByValue : Map<String, PasswordResetToken>
   --
-  + AuthService(userService : UserService, passwordHasher : PasswordHasher)
+  + AuthService(userLookup : UserLookup, passwordHasher : PasswordHasher)
   + login(identifier : String, rawPassword : String) : UserSession
   + logout(session : UserSession) : void
+}
+
+interface PasswordResetTokenRepository <<repository>>
+
+class PasswordRecoveryService <<service>> {
+  - userLookup : UserLookup
+  - passwordHasher : PasswordHasher
+  - tokenRepository : PasswordResetTokenRepository
+  --
   + requestPasswordReset(identifier : String) : PasswordResetToken
   + resetPassword(tokenValue : String, newRawPassword : String) : void
 }
 
-class PasswordHasher <<service>> {
+interface PasswordHasher <<service>> {
   {static} - ALGORITHM : String = "SHA-256"
   {static} - SALT_BYTES : int = 16
   {static} - SEPARATOR : String = ":"
   - secureRandom : SecureRandom
   --
+  + hash(rawPassword : String) : String
+  + matches(rawPassword : String, passwordHash : String) : boolean
+}
+
+class Sha256PasswordHasher <<service>> {
   + hash(rawPassword : String) : String
   + matches(rawPassword : String, passwordHash : String) : boolean
 }
@@ -65,9 +81,15 @@ class UserSession <<entity>>
 class PasswordResetToken <<entity>>
 class Address <<entity>>
 
-UserService --> PasswordHasher : hash()
-AuthService --> UserService : findByIdentifier()
-AuthService --> PasswordHasher : matches() / hash()
+UserService ..|> UserLookup
+UserService --> UserRepository
+UserService --> PasswordHasher
+AuthService --> UserLookup
+AuthService --> PasswordHasher
+PasswordRecoveryService --> UserLookup
+PasswordRecoveryService --> PasswordHasher
+PasswordRecoveryService --> PasswordResetTokenRepository
+Sha256PasswordHasher ..|> PasswordHasher
 UserService ..> ProfileUpdateRequest : <<use>>
 AddressService ..> AddressRequest : <<use>>
 

@@ -22,6 +22,8 @@ package "org.example.model.enums" {
     NEWEST
     MOST_POPULAR
     HIGHEST_RATED
+    --
+    + comparator() : Comparator<Product>
   }
   enum StockChangeReason <<enum>> {
     MANUAL_ADJUSTMENT

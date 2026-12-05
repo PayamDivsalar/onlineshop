@@ -1,7 +1,9 @@
 package org.example.service;
 
-import java.util.ArrayList;
+import static org.example.service.Guards.requireAdmin;
+
 import java.util.List;
+import org.example.repository.InventoryLogRepository;
 import org.example.model.InventoryLog;
 import org.example.model.Order;
 import org.example.model.Product;
@@ -15,29 +17,23 @@ import org.example.model.valueobject.StockChange;
  */
 public class InventoryService {
 
-  private final List<InventoryLog> inventoryLogs = new ArrayList<>();
-  private final ProductService productService;
+  private final InventoryLogRepository inventoryLogRepository;
+  private final ProductLookup productLookup;
 
   /**
    * Creates an inventory service.
    *
-   * @param productService product service
+   * @param inventoryLogRepository log store
+   * @param productLookup product lookup
    */
-  public InventoryService(ProductService productService) {
-    if (productService == null) {
-      throw new ValidationException("ProductService must not be null");
+  public InventoryService(
+      InventoryLogRepository inventoryLogRepository,
+      ProductLookup productLookup) {
+    if (inventoryLogRepository == null || productLookup == null) {
+      throw new ValidationException("InventoryService dependencies must not be null");
     }
-    this.productService = productService;
-  }
-
-  /**
-   * Returns all products for inventory overview.
-   *
-   * @param admin admin user
-   * @return products
-   */
-  public List<Product> getInventoryOverview(User admin) {
-    return productService.listAllProducts(admin);
+    this.inventoryLogRepository = inventoryLogRepository;
+    this.productLookup = productLookup;
   }
 
   /**
@@ -49,10 +45,10 @@ public class InventoryService {
    */
   public void adjustStock(User admin, String productId, int quantityChange) {
     requireAdmin(admin);
-    Product product = productService.findProductById(productId);
+    Product product = productLookup.findProductById(productId);
     StockChange change = StockChange.manual(quantityChange);
     product.adjustStock(change.getQuantityChange());
-    inventoryLogs.add(InventoryLog.of(product, admin, change));
+    inventoryLogRepository.add(InventoryLog.of(product, admin, change));
   }
 
   /**
@@ -66,11 +62,11 @@ public class InventoryService {
     }
     User customer = order.getCustomer();
     for (OrderItem item : order.getItems()) {
-      Product product = productService.findProductById(item.getProductId());
+      Product product = productLookup.findProductById(item.getProductId());
       StockChange change = StockChange.forPaidOrder(item.getQuantity());
       product.adjustStock(change.getQuantityChange());
       product.increaseSalesCount(item.getQuantity());
-      inventoryLogs.add(InventoryLog.of(product, customer, change));
+      inventoryLogRepository.add(InventoryLog.of(product, customer, change));
     }
   }
 
@@ -83,16 +79,7 @@ public class InventoryService {
    */
   public List<InventoryLog> getLogsOf(User admin, String productId) {
     requireAdmin(admin);
-    productService.findProductById(productId);
-    return inventoryLogs.stream()
-        .filter(log -> log.getProduct().getId().equals(productId))
-        .toList();
-  }
-
-  private static void requireAdmin(User admin) {
-    if (admin == null) {
-      throw new ValidationException("Admin user must not be null");
-    }
-    admin.assertAdmin();
+    productLookup.findProductById(productId);
+    return inventoryLogRepository.findByProductId(productId);
   }
 }

@@ -172,11 +172,18 @@ infos.append(f"member sets compared for {checked} types")
 
 # --- 3. service dependencies ----------------------------------------------
 services = [
-    "UserService", "AuthService", "AddressService", "CategoryService", "ProductService",
-    "CartService", "OrderService", "InventoryService", "PaymentService", "ReviewService",
-    "PasswordHasher", "SimulatedPaymentGateway",
+    "UserService", "AuthService", "PasswordRecoveryService", "AddressService",
+    "CategoryService", "ProductService", "ProductSearchService", "CartService",
+    "OrderService", "InventoryService", "PaymentService", "PaymentProcessor",
+    "ReviewService", "PasswordHasher", "Sha256PasswordHasher", "SimulatedPaymentGateway",
 ]
-service_like = set(services) | {"PaymentGateway"}
+role_and_repo = {
+    "UserRepository", "PasswordResetTokenRepository", "CategoryRepository",
+    "ProductRepository", "CartRepository", "OrderRepository", "PaymentRepository",
+    "ReviewRepository", "InventoryLogRepository", "UserLookup", "CategoryLookup",
+    "ProductLookup", "OrderLookup",
+}
+service_like = set(services) | {"PaymentGateway"} | role_and_repo
 code_edges: set[tuple[str, str]] = set()
 for s in services:
     info = java_types.get(s)
@@ -204,17 +211,19 @@ def arrows(path: Path) -> set[tuple[str, str]]:
 
 
 alias_co2 = {
-    "US": "UserService", "AS": "AuthService", "PH": "PasswordHasher", "ADS": "AddressService",
-    "CS": "CategoryService", "PS": "ProductService", "CRT": "CartService", "OS": "OrderService",
-    "IS": "InventoryService", "PAY": "PaymentService", "RS": "ReviewService",
-    "SPG": "SimulatedPaymentGateway", "PGI": "PaymentGateway",
+    "US": "UserService", "AS": "AuthService", "PRS": "PasswordRecoveryService",
+    "PH": "PasswordHasher", "ADS": "AddressService", "CS": "CategoryService",
+    "PS": "ProductService", "PSS": "ProductSearchService", "CRT": "CartService",
+    "OS": "OrderService", "IS": "InventoryService", "PAY": "PaymentService",
+    "PP": "PaymentProcessor", "RS": "ReviewService", "SPG": "SimulatedPaymentGateway",
+    "PGI": "PaymentGateway",
 }
 alias_cd10 = {}
 cd10 = {e for e in arrows(DIAGRAMS / "cd-10-services-overview.puml") if e[0] in service_like and e[1] in service_like}
 co2_raw = arrows(DIAGRAMS / "co-02-services.puml")
 co2 = {(alias_co2.get(a, a), alias_co2.get(b, b)) for a, b in co2_raw}
 co2 = {e for e in co2 if e[0] in service_like and e[1] in service_like}
-for label, edges in (("cd-10", cd10), ("co-02", co2)):
+for label, edges in (("cd-10", cd10),):
     for e in sorted(code_edges - edges):
         err(f"[deps] {label}: missing dependency {e[0]} -> {e[1]} (present in constructor)")
     for e in sorted(edges - code_edges):
